@@ -26,10 +26,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY api.py app.py ./
 COPY src/ ./src/
 COPY data/ ./data/
-COPY assets/ ./assets/
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
-RUN mkdir -p /app/reports
+RUN mkdir -p /app/assets /app/reports
 
 EXPOSE 8000
 
