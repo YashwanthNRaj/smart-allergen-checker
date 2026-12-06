@@ -4,13 +4,14 @@ Serves the React 3D Hero + Workspace UI and exposes the full local OpenCV / Tess
 Seshadripuram Institute of Technology, Mysuru - AIML Miniproject (BCS586)
 """
 
+import asyncio
 import base64
 from datetime import datetime
 import io
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import cv2
 import numpy as np
@@ -40,6 +41,7 @@ db = AllergenDatabase()
 ocr_engine = OCREngine()
 ml_classifier = ClassicalAllergenMLClassifier()
 matcher = AllergenMatcher(taxonomy_data=db.get_taxonomy())
+_benchmark_cache: Optional[Dict[str, Any]] = None
 
 SAMPLES_DIR = PROJECT_ROOT / "data" / "sample_labels"
 BARCODES_DIR = PROJECT_ROOT / "data" / "sample_barcodes"
@@ -213,9 +215,9 @@ async def scan_label(request: Request) -> JSONResponse:
     else:
         return JSONResponse({"error": "Provide an uploaded image file or sample_filename."}, status_code=400)
 
-    canonical_bgr, candidates, quality_stats = LabelPreprocessor.prepare_ocr_bundle(raw_cv)
-    ocr_res = ocr_engine.extract_best(candidates, quality_stats)
-    raw_gray_ocr = ocr_engine.extract_data(candidates["raw_gray"])
+    canonical_bgr, candidates, quality_stats = await asyncio.to_thread(LabelPreprocessor.prepare_ocr_bundle, raw_cv)
+    ocr_res = await asyncio.to_thread(ocr_engine.extract_best, candidates, quality_stats)
+    raw_gray_ocr = await asyncio.to_thread(ocr_engine.extract_data, candidates["raw_gray"])
 
     # Formulae contain digits/subscripts that depress ordinary word confidence.
     # Use the formula-aware safety metric when available, while preserving the
@@ -634,7 +636,7 @@ async def decode_barcode_image(request: Request) -> JSONResponse:
     if not code:
         return JSONResponse({"decoded": None, "annotated_image": _encode_img_b64(bgr), "message": "Could not detect EAN-13 barcode in image."})
 
-    prod = BarcodeService.lookup_product(code, allow_network=True)
+    prod = await asyncio.to_thread(BarcodeService.lookup_product, code, allow_network=True)
     ing = prod.get("ingredients_text") or "" if prod.get("status") == "success" else ""
     analysis = matcher.analyze(extracted_text=ing, active_allergen_keys=active_allergens, enable_fuzzy=True) if ing else None
     highlighted_html = (
@@ -673,7 +675,7 @@ async def lookup_barcode(request: Request) -> JSONResponse:
     profile_name = request.query_params.get("profile_name", "").strip()
     active_allergens = [a for a in allergens_param.split(",") if a] or ["milk", "peanuts", "tree_nuts", "eggs", "soy"]
 
-    prod = BarcodeService.lookup_product(code, allow_network=True)
+    prod = await asyncio.to_thread(BarcodeService.lookup_product, code, allow_network=True)
     if prod.get("status") != "success":
         return JSONResponse(prod, status_code=404)
 
@@ -700,8 +702,16 @@ async def lookup_barcode(request: Request) -> JSONResponse:
 
 
 async def run_benchmark(request: Request) -> JSONResponse:
-    bench = ProjectEvaluator.run_benchmark(matcher=matcher, ocr_engine=ocr_engine, ml_clf=ml_classifier)
-    return JSONResponse(bench)
+    global _benchmark_cache
+    refresh = request.query_params.get("refresh", "").lower() == "true"
+    if _benchmark_cache is None or refresh:
+        _benchmark_cache = await asyncio.to_thread(
+            ProjectEvaluator.run_benchmark,
+            matcher=matcher,
+            ocr_engine=ocr_engine,
+            ml_clf=ml_classifier,
+        )
+    return JSONResponse(_benchmark_cache)
 
 
 async def search_taxonomy(request: Request) -> JSONResponse:
@@ -780,14 +790,15 @@ async def generate_pdf_report(request: Request) -> Response:
         except Exception:
             evidence_pil = None
 
-    pdf_bytes = ReportGenerator.generate_pdf(
+    pdf_bytes = await asyncio.to_thread(
+        ReportGenerator.generate_pdf,
         analysis_result=payload.get("analysis_result", {}),
         ocr_stats=payload.get("ocr_stats"),
         quality_stats=payload.get("quality_stats"),
         date_stats=payload.get("date_stats"),
         product_label_name=payload.get("product_name", "Packaged Food Scan"),
         engine_type="OpenCV + Multi-Pass Tesseract + Semantic Rule Engine",
-        evidence_pil_image=evidence_pil
+        evidence_pil_image=evidence_pil,
     )
     return StreamingResponse(
         io.BytesIO(pdf_bytes),
