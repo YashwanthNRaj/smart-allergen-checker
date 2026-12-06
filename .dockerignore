@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.git/
+.env
+frontend/node_modules/
+frontend/dist/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+reports/*.pdf
+.DS_Store
