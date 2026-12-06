@@ -865,7 +865,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="relative z-10 min-h-screen bg-[#08080A] text-[#F4F4F5] flex flex-col selection:bg-[#D95B1C]/30 will-change-transform"
+      className="relative z-10 min-h-screen bg-[#08080A] text-[#F4F4F5] flex flex-col selection:bg-[#D95B1C]/30 will-change-transform overflow-x-hidden"
     >
       <input
         ref={fileInputRef}
@@ -883,14 +883,14 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
       />
 
       {/* ==================== TOP NAVBAR ==================== */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#0B0B0E]/95 backdrop-blur-md px-6 lg:px-10 h-14 flex items-center justify-between">
+      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#0B0B0E]/95 backdrop-blur-md px-3 sm:px-6 lg:px-10 h-14 flex items-center justify-between gap-2">
         {/* Left: Shield-Eye SVG + VERIVEX */}
         <button
           onClick={onBackToHero}
-          className="flex items-center gap-2.5 text-left group focus:outline-none"
+          className="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none shrink-0"
           title="Return to 3D Hero"
         >
-          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" className="shrink-0">
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none" className="shrink-0 sm:w-6 sm:h-6">
             <path
               d="M16 3L27 7.5V15.5C27 22.2 22.3 27.6 16 29.5C9.7 27.6 5 22.2 5 15.5V7.5L16 3Z"
               stroke="#F4F4F5"
@@ -904,13 +904,13 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
             />
             <circle cx="16" cy="16" r="2" fill="#F4F4F5" />
           </svg>
-          <span className="font-display text-sm font-medium tracking-[0.22em] text-white group-hover:text-zinc-300 transition-colors">
+          <span className="font-display text-xs sm:text-sm font-medium tracking-[0.15em] sm:tracking-[0.22em] text-white group-hover:text-zinc-300 transition-colors">
             VERIVEX
           </span>
         </button>
 
         {/* Center: Clean Text Navigation (Scanner · History · Allergens) */}
-        <nav className="flex items-center gap-7 sm:gap-9">
+        <nav className="flex items-center gap-3.5 sm:gap-9">
           {(['scanner', 'history', 'allergens'] as const).map((tab) => {
             const active = topNav === tab
             return (
@@ -921,7 +921,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                   if (tab === 'history') loadHistoryAndBench()
                   if (tab === 'allergens') loadTaxonomy(taxQuery)
                 }}
-                className={`text-xs font-medium capitalize transition-colors ${
+                className={`text-[11px] sm:text-xs font-medium capitalize transition-colors ${
                   active ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
                 }`}
               >
@@ -934,7 +934,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
         {/* Right: Crisp White 'New Scan' Button */}
         <button
           onClick={() => fileInputRef.current?.click()}
-          className="px-4 py-1.5 rounded-md bg-[#F4F4F5] text-[#09090B] text-xs font-semibold hover:bg-white transition-colors"
+          className="px-2.5 sm:px-4 py-1.5 rounded-md bg-[#F4F4F5] text-[#09090B] text-[11px] sm:text-xs font-semibold hover:bg-white transition-colors shrink-0 whitespace-nowrap"
         >
           New Scan
         </button>
@@ -945,14 +945,14 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.42, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
-        className="flex-1 w-full max-w-[1460px] mx-auto px-5 lg:px-10 py-5"
+        className="flex-1 w-full max-w-[1460px] mx-auto px-3 sm:px-5 lg:px-10 py-3.5 sm:py-5"
       >
         {topNav === 'scanner' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             {/* -------------------- LEFT COLUMN (~64% = 8/12): LABEL INSPECTOR -------------------- */}
-            <section className="lg:col-span-8 bg-[#101115] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between gap-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+            <section className="lg:col-span-8 bg-[#101115] border border-white/[0.08] rounded-xl p-3.5 sm:p-5 flex flex-col justify-between gap-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
               {/* Header Bar: Label Inspector + (Original | Preprocessed | OCR Overlay) */}
-              <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
                   <h2 className="text-sm font-medium text-[#E4E4E7]">Label Inspector</h2>
                   {chemicalFormulae.length > 0 && (
@@ -965,7 +965,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                   )}
                 </div>
 
-                <div className="inline-flex p-0.5 rounded-lg bg-[#0A0B0E] border border-white/[0.08]">
+                <div className="w-full sm:w-auto grid grid-cols-4 sm:inline-flex p-0.5 rounded-lg bg-[#0A0B0E] border border-white/[0.08]">
                   {(
                     [
                       ['original', 'Original'],
@@ -979,7 +979,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                       <button
                         key={mode}
                         onClick={() => setInspectorTab(mode)}
-                        className={`px-3.5 py-1 rounded-md text-xs font-medium transition-all ${
+                        className={`px-1.5 sm:px-3.5 py-1.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-medium transition-all text-center truncate ${
                           active
                             ? 'bg-[#23242B] text-white border border-white/[0.1] shadow-sm'
                             : 'text-zinc-500 hover:text-zinc-300 border border-transparent'
@@ -1005,7 +1005,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                   const f = e.dataTransfer.files?.[0]
                   if (f) void runScan(f)
                 }}
-                className={`relative rounded-lg overflow-hidden bg-[#09090C] border flex-1 min-h-[340px] flex items-center justify-center p-2 transition-colors ${
+                className={`relative rounded-lg overflow-hidden bg-[#09090C] border flex-1 min-h-[240px] sm:min-h-[340px] flex items-center justify-center p-2 transition-colors ${
                   dragOver ? 'border-[#D95B1C]' : 'border-white/[0.07]'
                 }`}
               >
@@ -1273,8 +1273,8 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
               </div>
 
               {/* Clean Utility & Scan Status Bar */}
-              <div className="flex items-center justify-between gap-2 flex-wrap px-0.5 text-[11px] text-zinc-500">
-                <div className="flex items-center gap-2 truncate max-w-[65%]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-0.5 text-[11px] text-zinc-500">
+                <div className="flex items-center gap-2 truncate max-w-full sm:max-w-[65%]">
                   {scanResult ? (
                     <span className="truncate text-zinc-400">
                       <span className="text-zinc-200 font-medium">{scanResult.product_name}</span>
@@ -1528,7 +1528,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
               </div>
 
               {/* Card 3: Allergen Profile */}
-              <div className="bg-[#101115] border border-white/[0.08] rounded-xl p-4 flex-1 flex flex-col justify-between gap-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+              <div className="bg-[#101115] border border-white/[0.08] rounded-xl p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-1.5 relative">
                     <div>
@@ -1675,7 +1675,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
         {/* ==================== HISTORY TAB ==================== */}
         {topNav === 'history' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-8 bg-[#101115] border border-white/[0.08] rounded-xl p-5 flex flex-col">
+            <div className="lg:col-span-8 bg-[#101115] border border-white/[0.08] rounded-xl p-3.5 sm:p-5 flex flex-col">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2.5">
                   <h3 className="text-sm font-medium text-[#E4E4E7]">SQLite Scan Audit History</h3>
@@ -1734,20 +1734,11 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                 </select>
               </div>
 
-              <div className="overflow-x-auto max-h-[420px]">
+              <div className="max-h-[420px] overflow-y-auto">
                 {filteredHistoryRows.length ? (
-                  <table className="w-full text-left text-xs">
-                    <thead className="text-zinc-500 border-b border-white/[0.08] sticky top-0 bg-[#101115] z-10">
-                      <tr>
-                        <th className="py-2 pr-3 font-medium">Time</th>
-                        <th className="py-2 pr-3 font-medium">Product &amp; Source</th>
-                        <th className="py-2 pr-3 font-medium">Verdict</th>
-                        <th className="py-2 pr-3 font-medium">Detected</th>
-                        <th className="py-2 pr-2 font-medium text-right">OCR / Qual</th>
-                        <th className="py-2 pl-2 font-medium text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/[0.05]">
+                  <>
+                    {/* Mobile Card List (< md) */}
+                    <div className="md:hidden space-y-2.5">
                       {filteredHistoryRows.map((h) => {
                         const rowId = h.id ?? h.ID
                         const isSelected = selectedHistoryId === rowId
@@ -1761,98 +1752,186 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                         const terms: string[] = h.matched_terms || []
                         const ocrVal = h.ocr_avg_conf ?? h['OCR Conf (%)']
                         return (
-                          <tr
-                            key={rowId}
+                          <div
+                            key={`m-${rowId}`}
                             onClick={() => void selectHistoryRow(h)}
-                            className={`cursor-pointer transition-colors ${
-                              isSelected ? 'bg-[#171922]' : 'hover:bg-white/[0.03]'
+                            className={`rounded-lg border p-3 space-y-2 cursor-pointer transition-colors ${
+                              isSelected
+                                ? 'bg-[#171922] border-[#D95B1C]/50'
+                                : 'bg-[#0B0B0E] border-white/[0.07]'
                             }`}
                           >
-                            <td className="py-2.5 pr-3 font-mono-code text-[11px] text-zinc-500 whitespace-nowrap align-top">
-                              <div>{h.scanned_at || h.Timestamp}</div>
-                              <div className="text-[10px] text-zinc-600">#{rowId}</div>
-                            </td>
-                            <td className="py-2.5 pr-3 align-top">
-                              <div className="font-medium text-zinc-200 max-w-[200px] truncate" title={h.product_name || h['Product / Label']}>
-                                {h.product_name || h['Product / Label']}
-                              </div>
-                              <div className="flex flex-wrap items-center gap-1 mt-1">
-                                <span className="px-1.5 py-0.5 rounded bg-white/[0.05] text-[10px] text-zinc-400">
-                                  {h.source_type || h.Source}
-                                </span>
-                                {h.profile_name && (
-                                  <span className="px-1.5 py-0.5 rounded bg-white/[0.04] text-[10px] text-zinc-500 truncate max-w-[120px]">
-                                    {h.profile_name}
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="font-medium text-xs text-zinc-100 truncate">
+                                  {h.product_name || h['Product / Label']}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] text-zinc-500 font-mono-code">
+                                  <span>#{rowId}</span>
+                                  <span>{h.scanned_at || h.Timestamp}</span>
+                                  <span className="px-1.5 py-0.5 rounded bg-white/[0.05] text-zinc-400 font-sans">
+                                    {h.source_type || h.Source}
                                   </span>
-                                )}
+                                </div>
                               </div>
-                            </td>
-                            <td className="py-2.5 pr-3 align-top">
+                              <button
+                                type="button"
+                                onClick={(e) => void handleDeleteHistoryRow(e, rowId)}
+                                title="Delete scan entry"
+                                className="p-1 rounded text-zinc-500 hover:text-red-400 shrink-0"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className={`inline-block px-2 py-0.5 rounded border font-mono-code text-[10px] ${verdictColor}`}>
                                 {verdict}
                               </span>
-                              {((h.precautionary_count || 0) > 0 || (h.contradictions?.length || 0) > 0) && (
-                                <div className="flex items-center gap-1.5 mt-1 text-[10px] text-amber-400 font-mono-code">
-                                  {(h.precautionary_count || 0) > 0 && <span>+{h.precautionary_count} adv</span>}
-                                  {(h.contradictions?.length || 0) > 0 && <span>{h.contradictions.length} conflict</span>}
-                                </div>
-                              )}
-                            </td>
-                            <td className="py-2.5 pr-3 align-top">
-                              {terms.length ? (
-                                <div className="flex flex-wrap gap-1 max-w-[170px]">
-                                  {terms.slice(0, 3).map((t: string, idx: number) => (
-                                    <span
-                                      key={`${rowId}-${t}-${idx}`}
-                                      className="px-1.5 py-0.5 rounded bg-[#D95B1C]/15 border border-[#D95B1C]/25 text-[10px] text-[#FDBA74] font-mono-code"
-                                    >
-                                      {t}
-                                    </span>
-                                  ))}
-                                  {terms.length > 3 && (
-                                    <span className="text-[10px] text-zinc-500 font-mono-code">+{terms.length - 3}</span>
-                                  )}
-                                </div>
-                              ) : (
-                                <span className="text-zinc-600 font-mono-code text-[11px]">—</span>
-                              )}
-                            </td>
-                            <td className="py-2.5 pr-2 font-mono-code text-right align-top whitespace-nowrap">
-                              <div className="text-zinc-300">{ocrVal !== null && ocrVal !== undefined && ocrVal !== '-' ? `${ocrVal}%` : '-'}</div>
-                              {h.quality_score !== null && h.quality_score !== undefined && (
-                                <div className="text-[10px] text-zinc-500">Q:{h.quality_score}</div>
-                              )}
-                            </td>
-                            <td className="py-2.5 pl-2 align-top text-right whitespace-nowrap">
-                              <div className="inline-flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    void selectHistoryRow(h)
-                                  }}
-                                  title="Inspect full scan record"
-                                  className={`p-1 rounded transition-colors ${
-                                    isSelected ? 'text-[#E06825] bg-[#D95B1C]/15' : 'text-zinc-500 hover:text-white'
-                                  }`}
-                                >
-                                  <Eye size={13} />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={(e) => void handleDeleteHistoryRow(e, rowId)}
-                                  title="Delete scan entry"
-                                  className="p-1 rounded text-zinc-500 hover:text-red-400 transition-colors"
-                                >
-                                  <Trash2 size={13} />
-                                </button>
+                              <span className="font-mono-code text-[11px] text-zinc-400">
+                                {ocrVal !== null && ocrVal !== undefined && ocrVal !== '-' ? `${ocrVal}% OCR` : '-'}
+                              </span>
+                            </div>
+                            {terms.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {terms.slice(0, 4).map((t: string, idx: number) => (
+                                  <span
+                                    key={`m-${rowId}-${t}-${idx}`}
+                                    className="px-1.5 py-0.5 rounded bg-[#D95B1C]/15 border border-[#D95B1C]/25 text-[10px] text-[#FDBA74] font-mono-code"
+                                  >
+                                    {t}
+                                  </span>
+                                ))}
+                                {terms.length > 4 && (
+                                  <span className="text-[10px] text-zinc-500 font-mono-code">+{terms.length - 4}</span>
+                                )}
                               </div>
-                            </td>
-                          </tr>
+                            )}
+                          </div>
                         )
                       })}
-                    </tbody>
-                  </table>
+                    </div>
+
+                    {/* Desktop Table (>= md) */}
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="text-zinc-500 border-b border-white/[0.08] sticky top-0 bg-[#101115] z-10">
+                          <tr>
+                            <th className="py-2 pr-3 font-medium">Time</th>
+                            <th className="py-2 pr-3 font-medium">Product &amp; Source</th>
+                            <th className="py-2 pr-3 font-medium">Verdict</th>
+                            <th className="py-2 pr-3 font-medium">Detected</th>
+                            <th className="py-2 pr-2 font-medium text-right">OCR / Qual</th>
+                            <th className="py-2 pl-2 font-medium text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/[0.05]">
+                          {filteredHistoryRows.map((h) => {
+                            const rowId = h.id ?? h.ID
+                            const isSelected = selectedHistoryId === rowId
+                            const verdict = String(h.verdict || h.Verdict || '')
+                            const verdictColor =
+                              verdict === 'POTENTIAL_ALLERGEN_DETECTED'
+                                ? 'text-[#E06825] bg-[#D95B1C]/15 border-[#D95B1C]/30'
+                                : verdict === 'CROSS_CONTAMINATION_RISK' || verdict === 'UNABLE_TO_VERIFY'
+                                  ? 'text-amber-300 bg-amber-500/10 border-amber-500/30'
+                                  : 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30'
+                            const terms: string[] = h.matched_terms || []
+                            const ocrVal = h.ocr_avg_conf ?? h['OCR Conf (%)']
+                            return (
+                              <tr
+                                key={rowId}
+                                onClick={() => void selectHistoryRow(h)}
+                                className={`cursor-pointer transition-colors ${
+                                  isSelected ? 'bg-[#171922]' : 'hover:bg-white/[0.03]'
+                                }`}
+                              >
+                                <td className="py-2.5 pr-3 font-mono-code text-[11px] text-zinc-500 whitespace-nowrap align-top">
+                                  <div>{h.scanned_at || h.Timestamp}</div>
+                                  <div className="text-[10px] text-zinc-600">#{rowId}</div>
+                                </td>
+                                <td className="py-2.5 pr-3 align-top">
+                                  <div className="font-medium text-zinc-200 max-w-[200px] truncate" title={h.product_name || h['Product / Label']}>
+                                    {h.product_name || h['Product / Label']}
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-1 mt-1">
+                                    <span className="px-1.5 py-0.5 rounded bg-white/[0.05] text-[10px] text-zinc-400">
+                                      {h.source_type || h.Source}
+                                    </span>
+                                    {h.profile_name && (
+                                      <span className="px-1.5 py-0.5 rounded bg-white/[0.04] text-[10px] text-zinc-500 truncate max-w-[120px]">
+                                        {h.profile_name}
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                                <td className="py-2.5 pr-3 align-top">
+                                  <span className={`inline-block px-2 py-0.5 rounded border font-mono-code text-[10px] ${verdictColor}`}>
+                                    {verdict}
+                                  </span>
+                                  {((h.precautionary_count || 0) > 0 || (h.contradictions?.length || 0) > 0) && (
+                                    <div className="flex items-center gap-1.5 mt-1 text-[10px] text-amber-400 font-mono-code">
+                                      {(h.precautionary_count || 0) > 0 && <span>+{h.precautionary_count} adv</span>}
+                                      {(h.contradictions?.length || 0) > 0 && <span>{h.contradictions.length} conflict</span>}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="py-2.5 pr-3 align-top">
+                                  {terms.length ? (
+                                    <div className="flex flex-wrap gap-1 max-w-[170px]">
+                                      {terms.slice(0, 3).map((t: string, idx: number) => (
+                                        <span
+                                          key={`${rowId}-${t}-${idx}`}
+                                          className="px-1.5 py-0.5 rounded bg-[#D95B1C]/15 border border-[#D95B1C]/25 text-[10px] text-[#FDBA74] font-mono-code"
+                                        >
+                                          {t}
+                                        </span>
+                                      ))}
+                                      {terms.length > 3 && (
+                                        <span className="text-[10px] text-zinc-500 font-mono-code">+{terms.length - 3}</span>
+                                      )}
+                                    </div>
+                                  ) : (
+                                    <span className="text-zinc-600 font-mono-code text-[11px]">—</span>
+                                  )}
+                                </td>
+                                <td className="py-2.5 pr-2 font-mono-code text-right align-top whitespace-nowrap">
+                                  <div className="text-zinc-300">{ocrVal !== null && ocrVal !== undefined && ocrVal !== '-' ? `${ocrVal}%` : '-'}</div>
+                                  {h.quality_score !== null && h.quality_score !== undefined && (
+                                    <div className="text-[10px] text-zinc-500">Q:{h.quality_score}</div>
+                                  )}
+                                </td>
+                                <td className="py-2.5 pl-2 align-top text-right whitespace-nowrap">
+                                  <div className="inline-flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        void selectHistoryRow(h)
+                                      }}
+                                      title="Inspect full scan record"
+                                      className={`p-1 rounded transition-colors ${
+                                        isSelected ? 'text-[#E06825] bg-[#D95B1C]/15' : 'text-zinc-500 hover:text-white'
+                                      }`}
+                                    >
+                                      <Eye size={13} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => void handleDeleteHistoryRow(e, rowId)}
+                                      title="Delete scan entry"
+                                      className="p-1 rounded text-zinc-500 hover:text-red-400 transition-colors"
+                                    >
+                                      <Trash2 size={13} />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
                 ) : (
                   <div className="py-12 text-center text-xs text-zinc-500">
                     {historyRows.length
@@ -1889,7 +1968,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
 
             {/* Detailed Audit Record Inspector */}
             {selectedHistoryDetail && (
-              <div className="lg:col-span-12 bg-[#101115] border border-white/[0.08] rounded-xl p-5 space-y-5">
+              <div className="lg:col-span-12 bg-[#101115] border border-white/[0.08] rounded-xl p-3.5 sm:p-5 space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">

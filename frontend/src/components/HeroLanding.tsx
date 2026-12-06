@@ -142,14 +142,8 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
         initial={{ opacity: 0 }}
         animate={isPresent ? { opacity: 1 } : { opacity: 0 }}
         transition={{ duration: reduceMotion ? 0.01 : 0.38, ease: [0.16, 1, 0.3, 1] }}
+        className="fixed inset-0 z-40 w-screen h-[100dvh] overflow-hidden bg-black"
         style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 40,
-          width: '100vw',
-          height: '100vh',
-          overflow: 'hidden',
-          backgroundColor: '#000000',
           pointerEvents: isPresent ? 'auto' : 'none',
           willChange: 'opacity',
         }}
@@ -171,21 +165,10 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
         {/* Floating Transparent Top Navbar */}
         <header
           ref={headerRef}
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: 20,
-            display: 'grid',
-            gridTemplateColumns: '1fr auto 1fr',
-            alignItems: 'center',
-            padding: '26px clamp(20px, 4vw, 52px)',
-            background: 'transparent',
-          }}
+          className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] px-4 py-4 sm:px-[clamp(20px,4vw,52px)] sm:py-[26px] bg-transparent gap-2"
         >
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="VeriLabel Shield Logo">
+          <div className="flex items-center gap-2 shrink-0">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="VeriLabel Shield Logo">
               <path
                 d="M16 3L27 7.5V15.5C27 22.2 22.3 27.6 16 29.5C9.7 27.6 5 22.2 5 15.5V7.5L16 3Z"
                 stroke="#FFFFFF"
@@ -199,103 +182,51 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
               />
               <circle cx="16" cy="16" r="2" fill="#FFFFFF" />
             </svg>
+            <span className="sm:hidden font-display text-xs font-medium tracking-[0.22em] text-white uppercase">
+              VERIVEX
+            </span>
           </div>
 
           <div
-            className="font-display"
-            style={{
-              fontSize: '0.92rem',
-              fontWeight: 500,
-              letterSpacing: '0.35em',
-              color: '#FFFFFF',
-              textTransform: 'uppercase',
-              textAlign: 'center',
-              paddingLeft: '0.35em',
-            }}
+            className="hidden sm:block font-display text-center text-[0.92rem] font-medium tracking-[0.35em] text-white uppercase pl-[0.35em]"
           >
             V E R I V E X
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px' }}>
+          <div className="flex justify-end items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               onClick={() => handleImmediateNav(onOpenScanner)}
-              style={{
-                background: 'rgba(12, 12, 14, 0.72)',
-                color: '#E5E7EB',
-                border: '1px solid rgba(255, 255, 255, 0.22)',
-                borderRadius: '999px',
-                padding: '9px 18px',
-                fontSize: '0.78rem',
-                fontWeight: 500,
-                letterSpacing: '0.04em',
-                cursor: 'pointer',
-                backdropFilter: 'blur(10px)',
-                transition: 'all 0.2s ease',
-              }}
+              className="rounded-full border border-white/25 bg-[#0c0c0e]/75 px-3 py-1.5 sm:px-[18px] sm:py-[9px] text-[11px] sm:text-[0.78rem] font-medium tracking-[0.03em] text-zinc-200 backdrop-blur-md transition-all hover:border-white/50 whitespace-nowrap"
             >
-              Open Scanner
+              <span className="sm:hidden">Scanner</span>
+              <span className="hidden sm:inline">Open Scanner</span>
             </button>
             <button
               onClick={() => handleImmediateNav(onOpenAllergenProfile)}
-              style={{
-                background: '#FFFFFF',
-                color: '#000000',
-                border: '1px solid #FFFFFF',
-                borderRadius: '999px',
-                padding: '9px 18px',
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                letterSpacing: '0.03em',
-                cursor: 'pointer',
-              }}
+              className="rounded-full border border-white bg-white px-3 py-1.5 sm:px-[18px] sm:py-[9px] text-[11px] sm:text-[0.78rem] font-semibold tracking-[0.02em] text-black transition-all hover:bg-zinc-200 whitespace-nowrap"
             >
-              Allergen Profile
+              <span className="sm:hidden">Profile</span>
+              <span className="hidden sm:inline">Allergen Profile</span>
             </button>
           </div>
         </header>
 
         {/* Split Display Typography Flanking the 3D Scene */}
         <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 10,
-            pointerEvents: 'none',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '0 clamp(24px, 6vw, 96px)',
-          }}
+          className="absolute inset-0 z-10 pointer-events-none flex flex-col sm:flex-row items-center justify-between px-5 pt-20 pb-40 sm:py-0 sm:px-[clamp(24px,6vw,96px)]"
         >
           <h1
             ref={leftLabelRef}
-            className="font-display"
-            style={{
-              margin: 0,
-              fontSize: 'clamp(2.5rem, 5vw, 5rem)',
-              fontWeight: 300,
-              letterSpacing: '0.26em',
-              color: '#FFFFFF',
-              lineHeight: 1,
-              willChange: 'transform, opacity',
-            }}
+            className="font-display m-0 text-[1.65rem] sm:text-[clamp(2.5rem,5vw,5rem)] font-light tracking-[0.24em] sm:tracking-[0.26em] text-white leading-none"
+            style={{ willChange: 'transform, opacity' }}
           >
             LABEL
           </h1>
 
           <h1
             ref={rightLabelRef}
-            className="font-display"
-            style={{
-              margin: 0,
-              fontSize: 'clamp(2.5rem, 5vw, 5rem)',
-              fontWeight: 300,
-              letterSpacing: '0.26em',
-              color: '#FFFFFF',
-              lineHeight: 1,
-              paddingLeft: '0.26em',
-              willChange: 'transform, opacity',
-            }}
+            className="font-display m-0 text-[1.65rem] sm:text-[clamp(2.5rem,5vw,5rem)] font-light tracking-[0.24em] sm:tracking-[0.26em] text-white leading-none pl-[0.24em] sm:pl-[0.26em]"
+            style={{ willChange: 'transform, opacity' }}
           >
             SHIELD
           </h1>
