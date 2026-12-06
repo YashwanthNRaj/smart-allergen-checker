@@ -1,0 +1,383 @@
+import React, { useCallback, useEffect, useRef } from 'react'
+import { motion, useIsPresent, useReducedMotion } from 'framer-motion'
+import { GuardianCanvas } from './GuardianCanvas'
+
+interface HeroLandingProps {
+  onLaunchScanner: () => void
+  onOpenScanner: () => void
+  onOpenAllergenProfile: () => void
+}
+
+export const HeroLanding: React.FC<HeroLandingProps> = ({
+  onLaunchScanner,
+  onOpenScanner,
+  onOpenAllergenProfile,
+}) => {
+  const isPresent = useIsPresent()
+  const reduceMotion = useReducedMotion()
+  const scrollTrackRef = useRef<HTMLDivElement>(null)
+  const scrollProgressRef = useRef(0)
+  const scrollFrameRef = useRef<number | null>(null)
+  const triggeredRef = useRef(false)
+
+  const headerRef = useRef<HTMLElement>(null)
+  const leftLabelRef = useRef<HTMLHeadingElement>(null)
+  const rightLabelRef = useRef<HTMLHeadingElement>(null)
+  const ctaWrapRef = useRef<HTMLDivElement>(null)
+  const portalRef = useRef<HTMLDivElement>(null)
+
+  const applyScrollVisuals = useCallback((p: number) => {
+    const clamp = (value: number) => Math.min(1, Math.max(0, value))
+    const easeOut = (value: number) => 1 - Math.pow(1 - clamp(value), 3)
+    const titleProgress = easeOut((p - 0.08) / 0.28)
+    const ctaProgress = easeOut((p - 0.12) / 0.28)
+    const headerProgress = easeOut((p - 0.38) / 0.24)
+    // The final veil only appears once the camera is already inside the pouch.
+    // It bridges the foil interior to the actual workspace without a hard cut.
+    const veilProgress = easeOut((p - 0.88) / 0.11)
+    const titleFade = 1 - titleProgress
+    const ctaFade = 1 - ctaProgress
+    const headerOpacity = 1 - headerProgress
+
+    if (headerRef.current) {
+      headerRef.current.style.opacity = headerOpacity.toFixed(3)
+    }
+    if (leftLabelRef.current) {
+      leftLabelRef.current.style.opacity = titleFade.toFixed(3)
+      leftLabelRef.current.style.transform = `translate3d(0, -${(titleProgress * 16).toFixed(1)}px, 0)`
+    }
+    if (rightLabelRef.current) {
+      rightLabelRef.current.style.opacity = titleFade.toFixed(3)
+      rightLabelRef.current.style.transform = `translate3d(0, -${(titleProgress * 16).toFixed(1)}px, 0)`
+    }
+    if (ctaWrapRef.current) {
+      ctaWrapRef.current.style.opacity = ctaFade.toFixed(3)
+      ctaWrapRef.current.style.transform = `translate3d(-50%, ${(ctaProgress * 18).toFixed(1)}px, 0)`
+      ctaWrapRef.current.style.pointerEvents = ctaFade < 0.15 ? 'none' : 'auto'
+    }
+    if (portalRef.current) {
+      portalRef.current.style.opacity = veilProgress.toFixed(3)
+    }
+  }, [])
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    triggeredRef.current = false
+    scrollProgressRef.current = 0
+    applyScrollVisuals(0)
+
+    const updateScrollProgress = () => {
+      scrollFrameRef.current = null
+      if (triggeredRef.current) return
+      const el = scrollTrackRef.current
+      if (!el) return
+      const maxScroll = Math.max(1, el.offsetHeight - window.innerHeight)
+      const p = Math.min(1, Math.max(0, window.scrollY / maxScroll))
+      scrollProgressRef.current = p
+      applyScrollVisuals(p)
+
+      if (p >= 0.975 && !triggeredRef.current) {
+        triggeredRef.current = true
+        onLaunchScanner()
+      }
+    }
+
+    const handleScroll = () => {
+      if (scrollFrameRef.current === null) {
+        scrollFrameRef.current = requestAnimationFrame(updateScrollProgress)
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      if (scrollFrameRef.current !== null) {
+        cancelAnimationFrame(scrollFrameRef.current)
+        scrollFrameRef.current = null
+      }
+    }
+  }, [applyScrollVisuals, onLaunchScanner])
+
+  const advanceToWorkspace = () => {
+    const el = scrollTrackRef.current
+    if (!el || triggeredRef.current) return
+    const top = Math.max(0, el.offsetHeight - window.innerHeight)
+    window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' })
+  }
+
+  const handleImmediateNav = (fn: () => void) => {
+    if (triggeredRef.current) return
+    triggeredRef.current = true
+    fn()
+  }
+
+  return (
+    <motion.div
+      ref={scrollTrackRef}
+      exit={{ opacity: 0, transition: { duration: reduceMotion ? 0.01 : 0.38, ease: [0.16, 1, 0.3, 1] } }}
+      style={
+        isPresent
+          ? {
+              position: 'relative',
+              width: '100%',
+              height: '250vh',
+              backgroundColor: 'transparent',
+              userSelect: 'none',
+              pointerEvents: 'auto',
+            }
+          : {
+              position: 'fixed',
+              inset: 0,
+              zIndex: 40,
+              width: '100%',
+              height: '100vh',
+              backgroundColor: 'transparent',
+              userSelect: 'none',
+              pointerEvents: 'none',
+            }
+      }
+    >
+      {/* Fixed Full-Viewport 3D Stage — Leaves flow cleanly and fades via pure GPU opacity */}
+      <motion.section
+        initial={{ opacity: 0 }}
+        animate={isPresent ? { opacity: 1 } : { opacity: 0 }}
+        transition={{ duration: reduceMotion ? 0.01 : 0.38, ease: [0.16, 1, 0.3, 1] }}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 40,
+          width: '100vw',
+          height: '100vh',
+          overflow: 'hidden',
+          backgroundColor: '#000000',
+          pointerEvents: isPresent ? 'auto' : 'none',
+          willChange: 'opacity',
+        }}
+      >
+        {/* Full-Screen 3D Interactive Layer (pauses WebGL loop immediately on exit) */}
+        <GuardianCanvas scrollProgressRef={scrollProgressRef} paused={!isPresent} />
+
+        {/* Restrained framing; the product remains the focus until the workspace takes over. */}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            background:
+              'radial-gradient(circle at 50% 48%, rgba(255,255,255,0.025) 0%, rgba(0,0,0,0) 42%, rgba(0,0,0,0.55) 82%, rgba(0,0,0,0.9) 100%)',
+          }}
+        />
+
+        {/* Floating Transparent Top Navbar */}
+        <header
+          ref={headerRef}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 20,
+            display: 'grid',
+            gridTemplateColumns: '1fr auto 1fr',
+            alignItems: 'center',
+            padding: '26px clamp(20px, 4vw, 52px)',
+            background: 'transparent',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="VeriLabel Shield Logo">
+              <path
+                d="M16 3L27 7.5V15.5C27 22.2 22.3 27.6 16 29.5C9.7 27.6 5 22.2 5 15.5V7.5L16 3Z"
+                stroke="#FFFFFF"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M9.5 16C11.3 13 13.5 11.5 16 11.5C18.5 11.5 20.7 13 22.5 16C20.7 19 18.5 20.5 16 20.5C13.5 20.5 11.3 19 9.5 16Z"
+                stroke="#FFFFFF"
+                strokeWidth="1.35"
+              />
+              <circle cx="16" cy="16" r="2" fill="#FFFFFF" />
+            </svg>
+          </div>
+
+          <div
+            className="font-display"
+            style={{
+              fontSize: '0.92rem',
+              fontWeight: 500,
+              letterSpacing: '0.35em',
+              color: '#FFFFFF',
+              textTransform: 'uppercase',
+              textAlign: 'center',
+              paddingLeft: '0.35em',
+            }}
+          >
+            V E R I V E X
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px' }}>
+            <button
+              onClick={() => handleImmediateNav(onOpenScanner)}
+              style={{
+                background: 'rgba(12, 12, 14, 0.72)',
+                color: '#E5E7EB',
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+                borderRadius: '999px',
+                padding: '9px 18px',
+                fontSize: '0.78rem',
+                fontWeight: 500,
+                letterSpacing: '0.04em',
+                cursor: 'pointer',
+                backdropFilter: 'blur(10px)',
+                transition: 'all 0.2s ease',
+              }}
+            >
+              Open Scanner
+            </button>
+            <button
+              onClick={() => handleImmediateNav(onOpenAllergenProfile)}
+              style={{
+                background: '#FFFFFF',
+                color: '#000000',
+                border: '1px solid #FFFFFF',
+                borderRadius: '999px',
+                padding: '9px 18px',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                letterSpacing: '0.03em',
+                cursor: 'pointer',
+              }}
+            >
+              Allergen Profile
+            </button>
+          </div>
+        </header>
+
+        {/* Split Display Typography Flanking the 3D Scene */}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 10,
+            pointerEvents: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '0 clamp(24px, 6vw, 96px)',
+          }}
+        >
+          <h1
+            ref={leftLabelRef}
+            className="font-display"
+            style={{
+              margin: 0,
+              fontSize: 'clamp(2.5rem, 5vw, 5rem)',
+              fontWeight: 300,
+              letterSpacing: '0.26em',
+              color: '#FFFFFF',
+              lineHeight: 1,
+              willChange: 'transform, opacity',
+            }}
+          >
+            LABEL
+          </h1>
+
+          <h1
+            ref={rightLabelRef}
+            className="font-display"
+            style={{
+              margin: 0,
+              fontSize: 'clamp(2.5rem, 5vw, 5rem)',
+              fontWeight: 300,
+              letterSpacing: '0.26em',
+              color: '#FFFFFF',
+              lineHeight: 1,
+              paddingLeft: '0.26em',
+              willChange: 'transform, opacity',
+            }}
+          >
+            SHIELD
+          </h1>
+        </div>
+
+        {/* Bottom-centre action: follows native scroll rather than forcing a scripted sequence. */}
+        <div
+          ref={ctaWrapRef}
+          style={{
+            position: 'absolute',
+            bottom: 'clamp(30px, 5.5vh, 56px)',
+            left: '50%',
+            transform: 'translate3d(-50%, 0, 0)',
+            zIndex: 20,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '12px',
+            textAlign: 'center',
+            width: '100%',
+            maxWidth: '520px',
+            padding: '0 20px',
+            willChange: 'transform, opacity',
+          }}
+        >
+          <button
+            type="button"
+            onClick={advanceToWorkspace}
+            style={{
+              background: '#FFFFFF',
+              color: '#000000',
+              border: 'none',
+              borderRadius: '999px',
+              padding: '14px 28px',
+              fontSize: '0.92rem',
+              fontWeight: 600,
+              letterSpacing: '0.04em',
+              cursor: 'pointer',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+              transition: 'transform 160ms ease, background-color 160ms ease',
+            }}
+          >
+            Enter workspace
+          </button>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#666666',
+              fontSize: '0.78rem',
+              letterSpacing: '0.08em',
+              fontWeight: 400,
+            }}
+          >
+            Evidence-based allergen screening from your product label
+          </p>
+          <span
+            style={{
+              color: '#444444',
+              fontSize: '0.66rem',
+              letterSpacing: '0.22em',
+              textTransform: 'uppercase',
+            }}
+          >
+            Scroll to enter
+          </span>
+        </div>
+
+        {/* Foil-dark handoff veil; the real workspace resolves beneath it at the end of the camera move. */}
+        <div
+          ref={portalRef}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 35,
+            pointerEvents: 'none',
+            background:
+              'radial-gradient(ellipse at 50% 58%, rgba(10, 12, 16, 0) 0%, rgba(10, 12, 16, 0.18) 28%, rgba(8, 9, 12, 0.86) 68%, #08080A 100%)',
+            opacity: 0,
+          }}
+        />
+      </motion.section>
+    </motion.div>
+  )
+}

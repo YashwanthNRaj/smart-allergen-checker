@@ -1,0 +1,469 @@
+{
+  "version": "3.0.0",
+  "standards": [
+    "Codex Alimentarius",
+    "FSSAI India",
+    "FDA FASTER Act (Big 9)",
+    "EU Reg 1169/2011 (14 Major)",
+    "Japan CAA (28 Specified Ingredients)",
+    "South Korea MFDS (22)",
+    "Canada / Australia-NZ / Taiwan / China"
+  ],
+  "categories": {
+    "milk": {
+      "name": "Milk & Dairy",
+      "severity_default": "High",
+      "description": "Proteins and derivatives from mammalian milk (bovine, caprine, ovine)",
+      "common_sources": ["Cheese", "Yogurt", "Butter", "Pastries", "Chocolates", "Baked goods", "Biscuits"],
+      "synonyms": [
+        "milk", "cow's milk", "cows milk", "whole milk", "skim milk", "skimmed milk",
+        "toned milk", "double toned milk", "powdered milk", "milk powder", "milk solids",
+        "dairy solids", "milk fat", "milk protein", "milk protein concentrate", "butter",
+        "butterfat", "butter oil", "buttermilk", "ghee", "clarified butter", "cream",
+        "cultured cream", "cultured buttermilk", "cultured milk", "nonfat milk",
+        "sour cream", "heavy cream", "dairy cream", "curd", "curds", "dahi", "yogurt",
+        "yoghurt", "cheese", "paneer", "cottage cheese", "cheddar", "cheddar cheese",
+        "blue cheese", "cream cheese", "mozzarella", "parmesan", "whey", "whey powder",
+        "whey protein", "whey protein concentrate", "whey protein isolate", "sweet whey",
+        "demineralized whey", "casein", "caseinate", "sodium caseinate", "calcium caseinate",
+        "potassium caseinate", "magnesium caseinate", "lactalbumin", "lactoglobulin",
+        "beta-lactoglobulin", "alpha-lactalbumin", "lactoferrin", "lactose", "lactulose",
+        "hydrolyzed whey", "hydrolyzed casein", "rennet casein", "recaldent", "custard",
+        "dulce de leche", "khoya", "khoa", "mawa", "condensed milk", "evaporated milk",
+        "malted milk", "milk chocolate", "dairy whitener"
+      ],
+      "risk_note": "Casein and beta-lactoglobulin are heat-stable milk proteins that can trigger severe reactions even in baked foods."
+    },
+    "peanuts": {
+      "name": "Peanuts",
+      "severity_default": "Severe",
+      "description": "Legume subterranean seeds (Arachis hypogaea) with high allergenic potency",
+      "common_sources": ["Peanut butter", "Chikki", "Namkeen", "Satay sauce", "Baked goods", "Snack bars"],
+      "synonyms": [
+        "peanut", "peanuts", "groundnut", "groundnuts", "ground nut", "ground nuts",
+        "monkey nut", "monkey nuts", "earth nut", "earth nuts", "arachis", "arachis oil",
+        "arachic acid", "arachis hypogaea", "peanut butter", "peanut paste", "peanut flour",
+        "peanut meal", "peanut oil", "roasted peanut", "roasted peanuts", "goobers",
+        "goober peas", "mandelonas", "beer nuts", "valencias", "spanish peanuts",
+        "hydrolyzed peanut protein", "moongphali", "singdana", "shengdana"
+      ],
+      "risk_note": "Leading trigger of severe food-induced anaphylaxis; trace quantities can cause acute reactions."
+    },
+    "tree_nuts": {
+      "name": "Tree Nuts",
+      "severity_default": "Severe",
+      "description": "Botanical tree nuts including almond, cashew, walnut, pistachio, hazelnut, pecan, macadamia",
+      "common_sources": ["Granola", "Confectionery", "Pesto", "Nut pastes", "Baklava", "Indian sweets"],
+      "synonyms": [
+        "tree nut", "tree nuts", "almond", "almonds", "badam", "cashew", "cashews",
+        "cashew nut", "cashew nuts", "kaju", "walnut", "walnuts", "akhrot", "pistachio",
+        "pistachios", "pista", "hazelnut", "hazelnuts", "filbert", "filberts", "pecan",
+        "pecans", "macadamia", "macadamias", "brazil nut", "brazil nuts", "pine nut",
+        "pine nuts", "pignoli", "chestnut", "chestnuts", "anacardium", "prunus dulcis",
+        "juglans", "carya", "marzipan", "praline", "nougat", "gianduja", "almond flour",
+        "almond meal", "almond paste", "almond butter", "almond milk", "cashew paste",
+        "cashew butter", "cashew milk", "walnut oil", "hazelnut paste", "nut paste"
+      ],
+      "risk_note": "Cross-reactivity among different tree nut species is frequent; distinct from legume peanuts."
+    },
+    "eggs": {
+      "name": "Eggs",
+      "severity_default": "High",
+      "description": "Avian egg white and egg yolk proteins",
+      "common_sources": ["Mayonnaise", "Meringue", "Cakes", "Fresh pasta", "Custards", "Glazes"],
+      "synonyms": [
+        "egg", "eggs", "egg white", "egg whites", "egg yolk", "egg yolks", "dried egg",
+        "egg powder", "egg solids", "whole egg", "liquid egg", "albumin", "albumen",
+        "ovalbumin", "ovomucoid", "ovoglobulin", "conalbumin", "lysozyme", "e1105",
+        "ins 1105", "livetin", "vitellin", "ovovitellin", "apovitellin", "mayonnaise",
+        "meringue", "eggnog", "egg lecithin", "egg wash"
+      ],
+      "risk_note": "Ovomucoid protein is heat-resistant and remains allergenic even after extensive baking."
+    },
+    "soy": {
+      "name": "Soy / Soya",
+      "severity_default": "Moderate",
+      "description": "Soybean (Glycine max) proteins, isolates, and derived lecithin",
+      "common_sources": ["Chocolates", "Soy sauce", "Tofu", "Processed snacks", "Protein bars", "Bakery items"],
+      "synonyms": [
+        "soy", "soya", "soybean", "soybeans", "soya bean", "soya beans", "soyabean",
+        "soy lecithin", "soya lecithin", "lecithin (soy)", "lecithin (soya)",
+        "e322 (soy)", "e322 (soya)", "ins 322 (soy)", "edamame", "tofu", "bean curd",
+        "tempeh", "miso", "tamari", "shoyu", "textured vegetable protein", "tvp",
+        "hydrolyzed soy protein", "soy protein", "soy protein isolate", "soy protein concentrate",
+        "soy flour", "soya flour", "soy sauce", "soya sauce", "soy milk", "soya milk",
+        "natto", "yuba", "kinako", "soya oil", "soybean oil", "glycine max"
+      ],
+      "risk_note": "Commonly hidden as an emulsifier (soy lecithin) or protein filler in packaged snacks."
+    },
+    "wheat_gluten": {
+      "name": "Wheat & Gluten",
+      "severity_default": "High",
+      "description": "Gluten-forming cereal proteins from wheat, barley, rye, triticale, and spelt",
+      "common_sources": ["Bread", "Biscuits", "Pasta", "Noodles", "Beer", "Malt drinks", "Thickened sauces"],
+      "synonyms": [
+        "wheat", "wheat flour", "refined wheat flour", "maida", "atta", "whole wheat",
+        "wholemeal wheat", "enriched wheat flour", "gluten", "vital wheat gluten",
+        "wheat gluten", "spelt", "dinkel", "emmer", "farro", "einkorn", "kamut",
+        "khorasan wheat", "durum", "durum wheat", "semolina", "suji", "sooji", "rava",
+        "triticale", "barley", "barley malt", "malted barley", "malt", "malt extract",
+        "malt syrup", "malt flavouring", "malt flavoring", "malt vinegar", "rye",
+        "seitan", "bulgur", "dalia", "couscous", "farina", "graham flour",
+        "hydrolyzed wheat protein", "wheat bran", "wheat germ", "wheat starch", "rusk"
+      ],
+      "risk_note": "Triggers IgE-mediated wheat allergy and autoimmune intestinal reactions in celiac disease."
+    },
+    "fish": {
+      "name": "Fish",
+      "severity_default": "Severe",
+      "description": "Marine and freshwater fin-fish species and extracts",
+      "common_sources": ["Worcestershire sauce", "Caesar dressing", "Asian broths", "Fish sauces"],
+      "synonyms": [
+        "fish", "finfish", "cod", "salmon", "tuna", "tilapia", "haddock", "trout", "bass",
+        "anchovy", "anchovies", "sardine", "sardines", "mackerel", "halibut", "swordfish",
+        "flounder", "sole", "pollock", "catfish", "fish sauce", "fish stock", "fish broth",
+        "fish gelatin", "isinglass", "surimi", "caviar", "fish roe", "worcestershire sauce",
+        "bonito", "dashi"
+      ],
+      "risk_note": "Parvalbumin muscle protein is highly resistant to heat and gastric digestion."
+    },
+    "crustaceans": {
+      "name": "Crustacean Shellfish",
+      "severity_default": "Severe",
+      "description": "Crustacean marine invertebrates (shrimp, prawn, crab, lobster)",
+      "common_sources": ["Seafood soups", "Asian pastes", "Noodle seasonings", "Glucosamine tablets"],
+      "synonyms": [
+        "crustacean", "crustaceans", "shellfish", "shrimp", "shrimps", "prawn", "prawns",
+        "crab", "crabs", "crabmeat", "lobster", "lobsters", "crayfish", "crawfish", "krill",
+        "scampi", "shrimp paste", "prawn paste", "belacan", "trassi", "glucosamine"
+      ],
+      "risk_note": "Tropomyosin causes rapid reactions; airborne cooking steam can also trigger symptoms."
+    },
+    "molluscs": {
+      "name": "Molluscs",
+      "severity_default": "Severe",
+      "description": "Soft-bodied marine molluscs (squid, octopus, oyster, clam, mussel)",
+      "common_sources": ["Oyster sauce", "Seafood mixes", "Paella", "Calamari snacks"],
+      "synonyms": [
+        "mollusc", "molluscs", "mollusk", "mollusks", "squid", "calamari", "octopus",
+        "clam", "clams", "mussel", "mussels", "oyster", "oysters", "scallop", "scallops",
+        "snail", "escargot", "whelk", "abalone", "cuttlefish", "oyster sauce"
+      ],
+      "risk_note": "High potency allergen common in savory sauces and mixed seafood broths."
+    },
+    "sesame": {
+      "name": "Sesame",
+      "severity_default": "High",
+      "description": "Sesamum indicum oilseeds, pastes, and cold-pressed oils",
+      "common_sources": ["Tahini", "Hummus", "Burger buns", "Til ladoo", "Crackers", "Asian oils"],
+      "synonyms": [
+        "sesame", "sesame seed", "sesame seeds", "sesame oil", "sesame paste", "sesame flour",
+        "tahini", "tahina", "tehina", "til", "gingelly", "gingelly oil", "benne", "benne seed",
+        "sesamum", "sesamum indicum", "sim sim", "halvah", "halwa", "gomasio"
+      ],
+      "risk_note": "Designated a major allergen under FDA FASTER Act and EU regulations."
+    },
+    "mustard": {
+      "name": "Mustard",
+      "severity_default": "Moderate",
+      "description": "Brassica / Sinapis mustard seeds, flours, and oils",
+      "common_sources": ["Condiments", "Pickles", "Curries", "Salad dressings", "Spice blends"],
+      "synonyms": [
+        "mustard", "mustard seed", "mustard seeds", "mustard powder", "mustard flour",
+        "mustard oil", "raai", "rai", "sarson", "kasundi", "dijon mustard",
+        "prepared mustard", "sinapis alba", "brassica juncea"
+      ],
+      "risk_note": "Major allergen in EU regulations and frequently present in Indian pickles and spice mixes."
+    },
+    "celery": {
+      "name": "Celery & Celeriac",
+      "severity_default": "Moderate",
+      "description": "Apium graveolens stalks, leaves, seeds, and root",
+      "common_sources": ["Soup stocks", "Bouillon cubes", "Seasoning salts", "Savory snacks"],
+      "synonyms": [
+        "celery", "celeriac", "celery stalk", "celery seed", "celery seeds", "celery salt",
+        "celery leaf", "celery powder", "celery extract", "apium graveolens"
+      ],
+      "risk_note": "Api g 1 and lipid transfer proteins remain active in dehydrated soup powders."
+    },
+    "lupin": {
+      "name": "Lupin",
+      "severity_default": "High",
+      "description": "Lupinus legume flour and seeds used in specialty baking",
+      "common_sources": ["Gluten-free pastries", "Specialty pasta", "Pancake mixes", "High-protein breads"],
+      "synonyms": [
+        "lupin", "lupine", "lupin flour", "lupin seed", "lupin seeds", "lupini beans",
+        "lupin protein", "lupinus"
+      ],
+      "risk_note": "Exhibits significant cross-reactivity with peanut proteins."
+    },
+    "sulfites": {
+      "name": "Sulfites & Sulphites",
+      "severity_default": "Moderate",
+      "description": "Sulfur dioxide and sulfite preservatives (E220–E228 / INS 220–228 > 10 ppm)",
+      "common_sources": ["Dried fruits", "Wine", "Pickles", "Vinegar", "Dehydrated potato"],
+      "synonyms": [
+        "sulfite", "sulfites", "sulphite", "sulphites", "sulfur dioxide", "sulphur dioxide",
+        "sodium sulfite", "sodium sulphite", "sodium bisulfite", "sodium bisulphite",
+        "sodium metabisulfite", "sodium metabisulphite", "potassium bisulfite",
+        "potassium metabisulfite", "potassium metabisulphite", "calcium sulfite",
+        "calcium bisulfite", "e220", "e221", "e222", "e223", "e224", "e226", "e227", "e228",
+        "ins 220", "ins 221", "ins 222", "ins 223", "ins 224", "ins 226", "ins 227", "ins 228"
+      ],
+      "risk_note": "Can induce acute bronchospasm in sulfite-sensitive asthmatic individuals."
+    },
+    "pine_nut": {
+      "name": "Pine Nut",
+      "severity_default": "Severe",
+      "description": "Pinus edulis / Pinus koraiensis kernels separately listed under South Korea MFDS",
+      "common_sources": ["Pesto", "Mediterranean dishes", "Korean porridge", "Pastries"],
+      "synonyms": ["pine nut", "pine nuts", "pignoli", "pinon", "pine kernel", "chilgoza"],
+      "risk_note": "Separately mandated allergen in South Korea and triggers pine nut anaphylaxis."
+    },
+    "kiwi": {
+      "name": "Kiwi",
+      "severity_default": "High",
+      "description": "Actinidia deliciosa / chinensis fruit listed under Japan CAA 28",
+      "common_sources": ["Fruit juices", "Smoothies", "Yogurts", "Tarts"],
+      "synonyms": ["kiwi", "kiwifruit", "kiwi fruit", "golden kiwi", "actinidia"],
+      "risk_note": "Major cause of fruit anaphylaxis in Japan and shares latex-fruit cross-reactivity."
+    },
+    "mango": {
+      "name": "Mango",
+      "severity_default": "Moderate",
+      "description": "Mangifera indica tropical fruit mandatory under Taiwan FDA 11",
+      "common_sources": ["Fruit crisps", "Juices", "Chutneys", "Amchoor spice", "Sorbet"],
+      "synonyms": ["mango", "alphonso mango", "mangifera indica", "amchoor", "amchur", "mango puree", "dried mango"],
+      "risk_note": "Urushiol-related compounds in mango skin and pulp cause systemic and contact allergies."
+    },
+    "peach": {
+      "name": "Peach",
+      "severity_default": "High",
+      "description": "Prunus persica stone fruit mandated in South Korea and Japan CAA 28",
+      "common_sources": ["Iced teas", "Jams", "Fruit cocktails", "Yogurts"],
+      "synonyms": ["peach", "peaches", "nectarine", "prunus persica", "peach puree", "peach concentrate"],
+      "risk_note": "Pru p 3 lipid transfer protein can cause severe systemic reactions."
+    },
+    "apple": {
+      "name": "Apple",
+      "severity_default": "Moderate",
+      "description": "Malus domestica fruit recommended under Japan CAA 28",
+      "common_sources": ["Fruit juices", "Cider", "Bakery fillings", "Fruit snacks"],
+      "synonyms": ["apple", "apples", "apple juice", "apple puree", "apple cider", "malus domestica"],
+      "risk_note": "Linked to birch-pollen oral allergy syndrome and heat-stable LTP sensitivity."
+    },
+    "orange": {
+      "name": "Orange & Citrus",
+      "severity_default": "Moderate",
+      "description": "Citrus sinensis fruit and peel derivatives recommended under Japan CAA 28",
+      "common_sources": ["Juices", "Marmalades", "Marinades", "Candies"],
+      "synonyms": ["orange", "oranges", "mandarin", "tangerine", "citrus sinensis", "orange peel", "orange oil", "orange zest"],
+      "risk_note": "Included in Japan CAA recommended allergen labeling list."
+    },
+    "banana": {
+      "name": "Banana",
+      "severity_default": "Moderate",
+      "description": "Musa species fruit recommended under Japan CAA 28",
+      "common_sources": ["Smoothies", "Baby food", "Chips", "Bakery products"],
+      "synonyms": ["banana", "bananas", "plantain", "banana puree", "musa"],
+      "risk_note": "Associated with latex-fruit cross-reactivity."
+    },
+    "tomato": {
+      "name": "Tomato",
+      "severity_default": "Moderate",
+      "description": "Solanum lycopersicum mandated under South Korea MFDS 22",
+      "common_sources": ["Ketchup", "Pasta sauces", "Chips seasonings", "Soups"],
+      "synonyms": ["tomato", "tomatoes", "tomato paste", "tomato puree", "tomato powder", "ketchup", "lycopersicon"],
+      "risk_note": "Mandatory declared allergen under South Korea food labeling standards."
+    },
+    "yam": {
+      "name": "Yam",
+      "severity_default": "Moderate",
+      "description": "Dioscorea species tuber recommended under Japan CAA 28",
+      "common_sources": ["Japanese noodles", "Okonomiyaki", "Traditional confections", "Flours"],
+      "synonyms": ["yam", "yams", "nagaimo", "tororo", "yamaimo", "dioscorea", "mountain yam"],
+      "risk_note": "Listed on Japan CAA 28 recommended specified food list."
+    },
+    "matsutake": {
+      "name": "Matsutake Mushroom",
+      "severity_default": "Moderate",
+      "description": "Tricholoma matsutake recommended under Japan CAA 28",
+      "common_sources": ["Broths", "Seasoning packets", "Rice mixes", "Soups"],
+      "synonyms": ["matsutake", "matsutake mushroom", "pine mushroom", "tricholoma matsutake"],
+      "risk_note": "Specific fungal allergen included in Japan CAA labeling standards."
+    },
+    "pork": {
+      "name": "Pork",
+      "severity_default": "Moderate",
+      "description": "Sus domesticus meat proteins mandated in South Korea 22 & Japan 28",
+      "common_sources": ["Sausages", "Lard", "Ramens", "Gelatin", "Seasonings"],
+      "synonyms": ["pork", "bacon", "ham", "lard", "porcine", "pepperoni", "prosciutto", "pork fat"],
+      "risk_note": "Mandatory meat allergen in South Korea; relevant to alpha-gal and pork-cat syndromes."
+    },
+    "beef": {
+      "name": "Beef",
+      "severity_default": "Moderate",
+      "description": "Bos taurus meat proteins mandated in South Korea 22 & Japan 28",
+      "common_sources": ["Stocks", "Gravies", "Sausages", "Tallow", "Broths"],
+      "synonyms": ["beef", "veal", "bovine", "beef tallow", "tallow", "beef extract", "beef broth", "beef stock"],
+      "risk_note": "Mandatory allergen in South Korea and linked to mammalian alpha-gal sensitization."
+    },
+    "chicken": {
+      "name": "Chicken",
+      "severity_default": "Moderate",
+      "description": "Gallus gallus poultry proteins mandated in South Korea 22 & Japan 28",
+      "common_sources": ["Bouillons", "Noodle seasonings", "Broths", "Nuggets"],
+      "synonyms": ["chicken", "poultry", "chicken broth", "chicken stock", "chicken extract", "chicken fat"],
+      "risk_note": "Listed on both Japan CAA 28 and South Korea 22 allergen lists."
+    },
+    "gelatin": {
+      "name": "Gelatin",
+      "severity_default": "High",
+      "description": "Animal collagen-derived protein recommended under Japan CAA 28",
+      "common_sources": ["Gummies", "Marshmallows", "Yogurts", "Capsules", "Desserts"],
+      "synonyms": ["gelatin", "gelatine", "hydrolyzed collagen", "collagen", "e441", "ins 441"],
+      "risk_note": "Triggers systemic IgE reactions; designated in Japan CAA 28 and alpha-gal sensitivities."
+    },
+    "legumes": {
+      "name": "Legumes (Pea / Lentil)",
+      "severity_default": "High",
+      "description": "Non-peanut/non-soy pulses (pea protein, lentil, chickpea) flagged by EFSA / ANSES",
+      "common_sources": ["Plant-based meats", "Protein shakes", "Hummus", "Namkeen", "Besan snacks"],
+      "synonyms": [
+        "pea", "peas", "pea protein", "pea isolate", "split pea", "chickpea", "chickpeas",
+        "garbanzo", "besan", "gram flour", "lentil", "lentils", "masoor", "moong",
+        "mung bean", "urad", "chana", "kidney bean", "rajma", "fava bean", "broad bean"
+      ],
+      "risk_note": "Increasingly prevalent cause of severe reactions in Europe and India due to concentrated pea/chickpea isolates."
+    },
+    "corn": {
+      "name": "Corn / Maize",
+      "severity_default": "Moderate",
+      "description": "Zea mays cereal proteins and starch derivatives",
+      "common_sources": ["Tortilla chips", "Corn syrup", "Thickeners", "Snacks"],
+      "synonyms": [
+        "corn", "maize", "cornstarch", "corn starch", "corn flour", "cornmeal", "corn oil",
+        "high fructose corn syrup", "hfcs", "popcorn", "hominy", "polenta", "masa"
+      ],
+      "risk_note": "Clinically recognized cereal hypersensitivity with cross-reactivity to grass pollens and LTPs."
+    },
+    "carmine": {
+      "name": "Carmine / Cochineal (E120)",
+      "severity_default": "High",
+      "description": "Insect-derived natural red dye requiring declaration in US FDA / EU / FSSAI",
+      "common_sources": ["Red candies", "Yogurts", "Fruit drinks", "Glazes", "Sausages"],
+      "synonyms": ["carmine", "cochineal", "cochineal extract", "carminic acid", "e120", "ins 120", "crimson lake"],
+      "risk_note": "US FDA and EU require explicit allergen/label declaration due to anaphylaxis risk."
+    }
+  },
+  "regional_categories": {
+    "buckwheat": {
+      "name": "Buckwheat",
+      "severity_default": "Severe",
+      "description": "Fagopyrum esculentum pseudocereal — Top Mandatory Allergen in Japan & South Korea",
+      "common_sources": ["Soba noodles", "Buckwheat flour", "Kasha", "Pancakes", "Gluten-free mixes"],
+      "synonyms": ["buckwheat", "buckwheat flour", "buckwheat groats", "soba", "kasha", "fagopyrum", "kuttu"],
+      "risk_note": "Leading cause of food-induced anaphylaxis in Japan and South Korea."
+    },
+    "coconut": {
+      "name": "Coconut",
+      "severity_default": "Moderate",
+      "description": "Cocos nucifera drupe (regional & sensitivity declaration)",
+      "common_sources": ["Coconut milk", "Coconut oil", "Bakery", "Curries", "Energy bars"],
+      "synonyms": ["coconut", "coconut milk", "coconut oil", "coconut cream", "coconut flour", "coconut water", "desiccated coconut", "cocos nucifera"],
+      "risk_note": "Distinct from botanical tree nuts under updated 2025 US FDA guidance; tracked separately."
+    }
+  },
+  "compound_exclusions": {
+    "milk": [
+      "cocoa butter", "cacao butter", "shea butter", "mango butter", "kokum butter",
+      "illipe butter", "sal butter", "peanut butter", "almond butter", "cashew butter",
+      "hazelnut butter", "walnut butter", "sunflower seed butter", "nut butter", "seed butter",
+      "apple butter", "coconut milk", "oat milk", "almond milk", "soy milk", "soya milk",
+      "rice milk", "cashew milk", "hemp milk", "coconut cream", "cream of tartar",
+      "lactic acid", "lactate", "calcium lactate", "sodium lactate", "magnesium stearate",
+      "butternut"
+    ],
+    "wheat_gluten": [
+      "buckwheat", "buckwheat flour", "corn gluten", "maize gluten", "glutamate",
+      "monosodium glutamate", "rice malt", "gluten free", "gluten-free"
+    ],
+    "eggs": [
+      "eggplant", "egg plant", "egg fruit", "egg-free", "egg free"
+    ],
+    "tree_nuts": [
+      "nutmeg", "butternut", "water chestnut", "coconut", "coconut oil", "coconut milk",
+      "coconut water", "coconut cream", "coconut flour", "shea butter", "peanut", "peanuts",
+      "groundnut", "donut", "doughnut"
+    ],
+    "peanuts": [
+      "peanut-free", "peanut free"
+    ],
+    "soy": [
+      "soy-free", "soy free", "sunflower lecithin", "rapeseed lecithin"
+    ],
+    "fish": [
+      "starfish", "jellyfish", "crayfish", "cuttlefish", "shellfish", "silverfish"
+    ]
+  },
+  "contains_headers": [
+    "allergy advice",
+    "allergen information",
+    "allergen declaration",
+    "contains",
+    "allergens"
+  ],
+  "precautionary_phrases": [
+    "may contain traces of",
+    "may contain",
+    "contains traces of",
+    "traces of",
+    "produced in a facility",
+    "processed in a facility",
+    "manufactured in a facility",
+    "made in a facility",
+    "manufactured on equipment",
+    "manufactured on shared equipment",
+    "made on shared equipment",
+    "packed in an environment",
+    "packed in a facility",
+    "shared equipment",
+    "shared production line",
+    "facility handles",
+    "facility also processes",
+    "cross-contamination",
+    "cross contamination",
+    "cross contact"
+  ],
+  "negation_phrases": [
+    "free from",
+    "free of",
+    "does not contain",
+    "no added",
+    "without",
+    "absent",
+    "allergen-free",
+    "allergen free",
+    "100% free"
+  ],
+  "safe_food_vocabulary": [
+    "water", "sugar", "salt", "iodized", "flour", "oil", "extract", "powder", "starch",
+    "syrup", "acid", "citric", "ascorbic", "malic", "vinegar", "lemon", "apple", "mango",
+    "banana", "orange", "berry", "vanilla", "cocoa", "cacao", "chocolate", "honey", "rice",
+    "oats", "corn", "maize", "tapioca", "potato", "tomato", "onion", "garlic", "ginger",
+    "turmeric", "cumin", "coriander", "cardamom", "cinnamon", "clove", "pepper", "chilli",
+    "chili", "paprika", "mint", "basil", "oregano", "yeast", "baking", "soda", "sodium",
+    "potassium", "calcium", "iron", "vitamin", "natural", "organic", "roasted", "dried",
+    "refined", "hydrogenated", "vegetable", "sunflower", "canola", "rapeseed", "palm",
+    "olive", "coconut", "glycerol", "glycerin", "pectin", "agar", "guar", "xanthan",
+    "bicarbonate", "carbonate", "phosphate", "benzoate", "sorbate", "tocopherol",
+    "tocopherols", "emulsifier", "stabilizer", "flavour", "flavor", "flavouring",
+    "flavoring", "colour", "color", "mustard", "celery", "sesame", "peanut", "almond",
+    "cashew", "walnut", "hazelnut", "pistachio", "wheat", "barley", "gluten", "soya",
+    "milk", "whey", "casein", "butter", "cheese", "paneer", "cream", "yogurt", "egg",
+    "eggs", "albumin", "shrimp", "prawn", "crab", "fish", "salmon", "tuna", "anchovy",
+    "lactic", "made", "from", "concentrate", "isolate", "cultures", "enzymes", "annatto",
+    "chloride", "maltodextrin", "ingredients", "contains", "potatoes", "extractives",
+    "seasoning", "cultured"
+  ]
+}

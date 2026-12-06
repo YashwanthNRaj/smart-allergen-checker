@@ -1,0 +1,21 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Node / Frontend dependencies
+frontend/node_modules/
+frontend/tsconfig.tsbuildinfo
+
+# Local SQLite database (auto-seeded from data/allergens_taxonomy.json)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+
+# Generated reports & OS files
+reports/*.pdf
+.DS_Store
+.env
