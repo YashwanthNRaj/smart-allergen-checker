@@ -316,18 +316,21 @@ class OCREngine:
         os.environ.setdefault("OMP_THREAD_LIMIT", "1")
         primary_img = candidates.get("deskewed_clahe")
         raw_deskewed_img = candidates.get("deskewed_raw")
+        flat_img = candidates.get("flat_norm")
 
         initial_jobs = []
         if primary_img is not None:
             initial_jobs.append(("deskewed_clahe (PSM 6)", primary_img))
         if raw_deskewed_img is not None:
             initial_jobs.append(("deskewed_raw (PSM 6)", raw_deskewed_img))
+        if flat_img is not None:
+            initial_jobs.append(("flat_norm (PSM 6)", flat_img))
 
         best_res: Optional[Dict[str, Any]] = None
         best_img = primary_img
 
         if initial_jobs:
-            with ThreadPoolExecutor(max_workers=2) as pool:
+            with ThreadPoolExecutor(max_workers=3) as pool:
                 futures = [
                     (label, img, pool.submit(self._run_tesseract_pass, img, 6))
                     for label, img in initial_jobs
@@ -354,11 +357,9 @@ class OCREngine:
         ):
             return self._attach_formula_evidence(best_res, best_img)
 
-        # Otherwise probe illumination-flattened, inverted polarity, and adaptive threshold in parallel
+        # Otherwise probe inverted polarity, adaptive threshold, and PSM 4 in parallel
         mean_val = float(np.mean(primary_img)) if primary_img is not None else 128.0
         probe_plan = []
-        if "flat_norm" in candidates:
-            probe_plan.append(("flat_norm (PSM 6)", candidates["flat_norm"], 6))
         if mean_val < 125.0 or best_res["safety_confidence"] < 70.0 or best_res["long_alpha_count"] < 8:
             if "inverted_clahe" in candidates:
                 probe_plan.append(("inverted_clahe (PSM 6)", candidates["inverted_clahe"], 6))
