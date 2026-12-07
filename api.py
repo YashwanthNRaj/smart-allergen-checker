@@ -905,13 +905,13 @@ async def generate_pdf_report(request: Request) -> Response:
         quality_stats=payload.get("quality_stats"),
         date_stats=payload.get("date_stats"),
         product_label_name=payload.get("product_name", "Packaged Food Scan"),
-        engine_type="OpenCV + Multi-Pass Tesseract + Semantic Rule Engine",
+        engine_type="SafeEATS Allergen Screener",
         evidence_pil_image=evidence_pil,
     )
     return StreamingResponse(
         io.BytesIO(pdf_bytes),
         media_type="application/pdf",
-        headers={"Content-Disposition": 'attachment; filename="verilabel_allergen_audit.pdf"'}
+        headers={"Content-Disposition": 'attachment; filename="safeeats_allergen_report.pdf"'}
     )
 
 
