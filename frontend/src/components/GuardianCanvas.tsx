@@ -600,7 +600,7 @@ function SnackScannerAssembly({
 
   const [hoveredPart, setHoveredPart] = useState<'none' | 'pouch' | 'can' | 'peanut' | 'wheat'>('none')
   const [lockedFocus, setLockedFocus] = useState<'none' | 'pouch' | 'can' | 'sweep'>('none')
-  const [zoomScale, setZoomScale] = useState(0.84)
+  const [zoomScale, setZoomScale] = useState(1.06)
 
   const dragState = useRef({
     active: false,
@@ -872,7 +872,7 @@ function SnackScannerAssembly({
       dragState.current.targetYaw = 0
       dragState.current.targetPitch = 0
       dragState.current.sweepTimer = 1.4
-      setZoomScale(0.84)
+      setZoomScale(1.06)
       setLockedFocus('sweep')
     }
     window.addEventListener('pointerup', onPointerUp)
@@ -937,9 +937,14 @@ function SnackScannerAssembly({
       const targetX = -pointerRef.current.y * 0.2 * cursorScale + dragState.current.targetPitch * cursorScale
       rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, targetY, smooth)
       rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, targetX, smooth)
-      const responsiveScale = isCompact ? zoomScale * 0.62 : zoomScale
+      const responsiveScale = isCompact ? zoomScale * 0.5 : zoomScale
       const s = THREE.MathUtils.lerp(rootRef.current.scale.x, responsiveScale + alignP * 0.1, smooth)
       rootRef.current.scale.setScalar(s)
+      rootRef.current.position.x = THREE.MathUtils.lerp(
+        rootRef.current.position.x,
+        isCompact ? 0 : -0.06 * (1 - alignP),
+        smooth
+      )
       rootRef.current.position.y = THREE.MathUtils.lerp(
         rootRef.current.position.y,
         isCompact ? 0.16 * (1 - alignP) : 0,
