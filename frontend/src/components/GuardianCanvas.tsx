@@ -587,6 +587,10 @@ function SnackScannerAssembly({
   const pouchGroupRef = useRef<THREE.Group>(null)
   const canGroupRef = useRef<THREE.Group>(null)
   const canSpinRef = useRef<THREE.Group>(null)
+  const canTabRef = useRef<THREE.Group>(null)
+  const canScoreTabRef = useRef<THREE.Mesh>(null)
+  const canFizzRef = useRef<THREE.Points>(null)
+  const canDropsRef = useRef<Array<THREE.Mesh | null>>([])
   const peanutsGroupRef = useRef<THREE.Group>(null)
   const chipsGroupRef = useRef<THREE.Group>(null)
   const innerGlowRef = useRef<THREE.Mesh>(null)
@@ -853,6 +857,38 @@ function SnackScannerAssembly({
     return arr
   }, [])
 
+  const canFizzSeeds = useMemo(() => {
+    const count = 90
+    const positions = new Float32Array(count * 3)
+    const seeds: Array<{ vx: number; vy: number; vz: number; delay: number }> = []
+    for (let i = 0; i < count; i++) {
+      const a = ((i * 137.5) % 360) * (Math.PI / 180)
+      const r = 0.04 + ((i * 29) % 100) / 100 * 0.24
+      seeds.push({
+        vx: Math.cos(a) * r + 0.12,
+        vy: 0.42 + ((i * 43) % 100) / 100 * 0.55,
+        vz: Math.sin(a) * r + 0.18,
+        delay: ((i * 17) % 100) / 100 * 0.35,
+      })
+    }
+    return { count, positions, seeds }
+  }, [])
+
+  const canDropSeeds = useMemo(() => {
+    const items: Array<{ vx: number; vy: number; vz: number; sc: number; delay: number }> = []
+    for (let i = 0; i < 18; i++) {
+      const spread = ((i * 53) % 100) / 100 - 0.5
+      items.push({
+        vx: 0.14 + spread * 0.24,
+        vy: 0.34 + ((i * 31) % 100) / 100 * 0.42,
+        vz: 0.16 + ((i * 19) % 100) / 100 * 0.22,
+        sc: 0.016 + ((i * 13) % 10) * 0.0022,
+        delay: (i / 18) * 0.32,
+      })
+    }
+    return items
+  }, [])
+
   useEffect(() => {
     const onPointerUp = () => {
       dragState.current.active = false
@@ -970,6 +1006,61 @@ function SnackScannerAssembly({
       }
 
       const canScale = Math.max(0.001, 1.0 - THREE.MathUtils.smoothstep(sp, 0.34, 0.54))
+
+      // 1) Stay-on pull-tab pops open & depresses the scored drinking flap
+      const openCanP = THREE.MathUtils.smoothstep(sp, 0.03, 0.22)
+      if (canTabRef.current) {
+        const liftUp = THREE.MathUtils.smoothstep(openCanP, 0.0, 0.55)
+        const snapBack = THREE.MathUtils.smoothstep(openCanP, 0.55, 1.0)
+        canTabRef.current.rotation.x = liftUp * 0.62 - snapBack * 0.52
+      }
+      if (canScoreTabRef.current) {
+        const flapP = THREE.MathUtils.smoothstep(openCanP, 0.18, 0.72)
+        canScoreTabRef.current.rotation.x = -flapP * 1.05
+        canScoreTabRef.current.position.y = -0.004 - flapP * 0.042
+        canScoreTabRef.current.position.z = 0.11 - flapP * 0.02
+      }
+
+      // 2) Carbonated fizz & liquid droplets spill out of the opened mouth
+      const spillP = THREE.MathUtils.smoothstep(sp, 0.08, 0.44)
+      if (canFizzRef.current) {
+        const posAttr = canFizzRef.current.geometry.attributes.position as THREE.BufferAttribute
+        const arr = posAttr.array as Float32Array
+        const active = spillP > 0.01 && canScale > 0.05
+        canFizzRef.current.visible = active
+        if (active) {
+          const mat = canFizzRef.current.material as THREE.PointsMaterial
+          mat.opacity = Math.sin(Math.min(1, spillP) * Math.PI) * 0.85 * canScale
+          for (let i = 0; i < canFizzSeeds.count; i++) {
+            const s = canFizzSeeds.seeds[i]
+            const t = Math.max(0, (spillP - s.delay) / (1 - s.delay))
+            const loopT = t * 1.35
+            arr[i * 3] = s.vx * loopT
+            arr[i * 3 + 1] = s.vy * loopT - 0.65 * loopT * loopT
+            arr[i * 3 + 2] = s.vz * loopT
+          }
+          posAttr.needsUpdate = true
+        }
+      }
+
+      canDropSeeds.forEach((d, idx) => {
+        const drop = canDropsRef.current[idx]
+        if (!drop) return
+        const t = Math.max(0, (spillP - d.delay) / (1 - d.delay))
+        const active = t > 0.01 && spillP < 0.98 && canScale > 0.05
+        drop.visible = active
+        if (active) {
+          const arcT = t * 1.45
+          drop.position.set(
+            d.vx * arcT,
+            1.06 + d.vy * arcT - 0.88 * arcT * arcT,
+            0.14 + d.vz * arcT
+          )
+          const fadeScale = d.sc * Math.sin(Math.min(1, t) * Math.PI) * 1.15
+          drop.scale.setScalar(Math.max(0.001, fadeScale))
+        }
+      })
+
       canGroupRef.current.scale.setScalar(canScale)
       canGroupRef.current.visible = canScale > 0.02
       canMat.uniforms.uFade.value = canScale
@@ -1210,23 +1301,75 @@ function SnackScannerAssembly({
 
             {/* 3D Silver Stay-On Pull-Tab & Scored Drinking Opening */}
             <group position={[0, 1.06, 0.03]}>
+              {/* Dark interior hole revealed when scored flap bends inward */}
+              <mesh position={[0, -0.007, 0.11]}>
+                <cylinderGeometry args={[0.056, 0.056, 0.008, 24]} />
+                <meshBasicMaterial color="#05070b" />
+              </mesh>
+              {/* Rivet */}
               <mesh position={[0, 0.006, -0.025]}>
                 <cylinderGeometry args={[0.02, 0.024, 0.014, 16]} />
                 <meshStandardMaterial color="#e2e8f0" metalness={0.95} roughness={0.18} />
               </mesh>
-              <mesh position={[0, 0.01, -0.1]} rotation={[Math.PI / 2, 0, 0]}>
-                <torusGeometry args={[0.05, 0.011, 10, 24]} />
-                <meshStandardMaterial color="#f8fafc" metalness={0.96} roughness={0.15} />
-              </mesh>
-              <mesh position={[0, 0.008, 0.035]}>
-                <boxGeometry args={[0.064, 0.008, 0.085]} />
-                <meshStandardMaterial color="#e2e8f0" metalness={0.95} roughness={0.18} />
-              </mesh>
-              <mesh position={[0, -0.004, 0.11]}>
+              {/* Pivoting pull-tab lever */}
+              <group ref={canTabRef} position={[0, 0.008, -0.025]}>
+                <mesh position={[0, 0.002, -0.075]} rotation={[Math.PI / 2, 0, 0]}>
+                  <torusGeometry args={[0.05, 0.011, 10, 24]} />
+                  <meshStandardMaterial color="#f8fafc" metalness={0.96} roughness={0.15} />
+                </mesh>
+                <mesh position={[0, 0, 0.06]}>
+                  <boxGeometry args={[0.064, 0.008, 0.085]} />
+                  <meshStandardMaterial color="#e2e8f0" metalness={0.95} roughness={0.18} />
+                </mesh>
+              </group>
+              {/* Scored aluminum flap that bends down into the can */}
+              <mesh ref={canScoreTabRef} position={[0, -0.004, 0.11]}>
                 <cylinderGeometry args={[0.06, 0.06, 0.008, 24]} />
-                <meshStandardMaterial color="#64748b" metalness={0.85} roughness={0.32} />
+                <meshStandardMaterial color="#94a3b8" metalness={0.88} roughness={0.28} />
               </mesh>
             </group>
+
+            {/* Carbonated Fizz Mist & Liquid Droplets Spilling from Opened Can */}
+            <points ref={canFizzRef} position={[0, 1.06, 0.14]} visible={false}>
+              <bufferGeometry>
+                <bufferAttribute
+                  attach="attributes-position"
+                  count={canFizzSeeds.count}
+                  array={canFizzSeeds.positions}
+                  itemSize={3}
+                />
+              </bufferGeometry>
+              <pointsMaterial
+                map={sparkTex}
+                color="#e0f2fe"
+                size={0.058}
+                transparent
+                opacity={0}
+                blending={THREE.AdditiveBlending}
+                depthWrite={false}
+                sizeAttenuation
+              />
+            </points>
+            {canDropSeeds.map((_, idx) => (
+              <mesh
+                key={idx}
+                ref={(el) => {
+                  canDropsRef.current[idx] = el
+                }}
+                visible={false}
+              >
+                <sphereGeometry args={[1, 12, 12]} />
+                <meshStandardMaterial
+                  color="#e0f2fe"
+                  emissive="#bae6fd"
+                  emissiveIntensity={0.45}
+                  roughness={0.08}
+                  metalness={0.15}
+                  transparent
+                  opacity={0.88}
+                />
+              </mesh>
+            ))}
 
             {/* Brushed silver aluminum tapered bottom heel */}
             <mesh position={[0, -0.995, 0]}>
