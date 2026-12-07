@@ -294,7 +294,12 @@ async def scan_label(request: Request) -> JSONResponse:
         uncertain_reasons=uncertain_reasons
     )
 
-    if upload_file is not None and not _is_food_label_text(ocr_res["full_text"], analysis, safety_confidence):
+    combined_ocr_text = f"{ocr_res['full_text']} {raw_gray_ocr.get('full_text', '')}".strip()
+    if (
+        upload_file is not None
+        and (not ocr_uncertain)
+        and (not _is_food_label_text(combined_ocr_text, analysis, safety_confidence))
+    ):
         return JSONResponse(
             {
                 "error": "This image does not appear to be a food label or ingredient list. Please upload a clear photo of food packaging ingredients."
