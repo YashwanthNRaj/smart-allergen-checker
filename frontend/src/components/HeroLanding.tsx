@@ -221,15 +221,15 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
               />
               <circle cx="16" cy="16" r="2" fill="#FFFFFF" />
             </svg>
-            <span className="sm:hidden font-display text-xs font-medium tracking-[0.22em] text-white uppercase">
-              VERIVEX
+            <span className="sm:hidden font-display text-xs font-medium tracking-[0.22em] text-white">
+              SafeEATS
             </span>
           </div>
 
           <div
-            className="hidden sm:block font-display text-center text-[0.92rem] font-medium tracking-[0.35em] text-white uppercase pl-[0.35em]"
+            className="hidden sm:block font-display text-center text-[0.92rem] font-medium tracking-[0.35em] text-white pl-[0.35em]"
           >
-            V E R I V E X
+            S a f e E A T S
           </div>
 
           <div className="flex justify-end items-center gap-1.5 sm:gap-2.5 shrink-0">

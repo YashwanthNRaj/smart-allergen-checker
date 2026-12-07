@@ -597,7 +597,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `verivex_audit_${scanResult.product_name.replace(/\s+/g, '_').slice(0, 28)}.pdf`
+      a.download = `safeeats_audit_${scanResult.product_name.replace(/\s+/g, '_').slice(0, 28)}.pdf`
       a.click()
       URL.revokeObjectURL(url)
     } catch (err: any) {
@@ -773,7 +773,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
       const a = document.createElement('a')
       a.href = url
       const cleanName = String(record.product_name || 'scan').replace(/\s+/g, '_').slice(0, 28)
-      a.download = `verivex_audit_${record.id || ''}_${cleanName}.pdf`
+      a.download = `safeeats_audit_${record.id || ''}_${cleanName}.pdf`
       a.click()
       URL.revokeObjectURL(url)
     } catch {
@@ -884,7 +884,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
 
       {/* ==================== TOP NAVBAR ==================== */}
       <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#0B0B0E]/95 backdrop-blur-md px-3 sm:px-6 lg:px-10 h-14 flex items-center justify-between gap-2">
-        {/* Left: Shield-Eye SVG + VERIVEX */}
+        {/* Left: Shield-Eye SVG + SafeEATS */}
         <button
           onClick={onBackToHero}
           className="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none shrink-0"
@@ -905,7 +905,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
             <circle cx="16" cy="16" r="2" fill="#F4F4F5" />
           </svg>
           <span className="font-display text-xs sm:text-sm font-medium tracking-[0.15em] sm:tracking-[0.22em] text-white group-hover:text-zinc-300 transition-colors">
-            VERIVEX
+            SafeEATS
           </span>
         </button>
 

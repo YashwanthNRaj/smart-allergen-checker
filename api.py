@@ -764,13 +764,13 @@ async def export_history(request: Request) -> Response:
         return Response(
             content=buf.getvalue(),
             media_type="text/csv",
-            headers={"Content-Disposition": 'attachment; filename="verivex_scan_history.csv"'},
+            headers={"Content-Disposition": 'attachment; filename="safeeats_scan_history.csv"'},
         )
     detailed = db.get_scan_history_detailed(limit=500, include_images=False)
     return Response(
         content=json.dumps({"exported_at": datetime.now().isoformat(timespec="seconds"), "count": len(detailed), "history": detailed}, indent=2),
         media_type="application/json",
-        headers={"Content-Disposition": 'attachment; filename="verivex_scan_history.json"'},
+        headers={"Content-Disposition": 'attachment; filename="safeeats_scan_history.json"'},
     )
 
 
