@@ -34,9 +34,9 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
     const titleProgress = easeOut((p - 0.08) / 0.28)
     const ctaProgress = easeOut((p - 0.12) / 0.28)
     const headerProgress = easeOut((p - 0.38) / 0.24)
-    // The final veil only appears once the camera is already inside the pouch.
+    // The final veil only appears once the camera is already deep inside the pouch.
     // It bridges the foil interior to the actual workspace without a hard cut.
-    const veilProgress = easeOut((p - 0.88) / 0.11)
+    const veilProgress = easeOut((p - 0.93) / 0.065)
     const titleFade = 1 - titleProgress
     const ctaFade = 1 - ctaProgress
     const headerOpacity = 1 - headerProgress
@@ -118,10 +118,9 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
     }
     isAutoAdvancingRef.current = true
     const startP = scrollProgressRef.current
-    const durationMs = 2800
+    const durationMs = 4800
     const startTime = performance.now()
-    const easeInOutQuart = (t: number) =>
-      t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2
+    const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2
 
     const step = (now: number) => {
       if (triggeredRef.current) {
@@ -130,7 +129,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
       }
       const elapsed = now - startTime
       const t = Math.min(1, elapsed / durationMs)
-      const p = startP + (1 - startP) * easeInOutQuart(t)
+      const p = startP + (1 - startP) * easeInOutSine(t)
       scrollProgressRef.current = p
       applyScrollVisuals(p)
 
@@ -160,7 +159,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
           ? {
               position: 'relative',
               width: '100%',
-              height: '250vh',
+              height: '320vh',
               backgroundColor: 'transparent',
               userSelect: 'none',
               pointerEvents: 'auto',
