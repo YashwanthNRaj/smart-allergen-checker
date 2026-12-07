@@ -6,5 +6,5 @@ services:
     plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /health
+    healthCheckPath: /api/health
     autoDeployTrigger: commit
