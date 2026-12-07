@@ -252,7 +252,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
 
         {/* Split Display Typography Flanking the 3D Scene */}
         <div
-          className="absolute inset-0 z-10 pointer-events-none flex flex-col sm:flex-row items-center justify-between px-5 pt-[76px] pb-[210px] sm:py-0 sm:px-[clamp(24px,6vw,96px)]"
+          className="absolute inset-0 z-10 pointer-events-none flex flex-col sm:flex-row items-center justify-between px-5 pt-[76px] pb-[145px] sm:py-0 sm:px-[clamp(24px,6vw,96px)]"
         >
           <h1
             ref={leftLabelRef}
@@ -309,28 +309,6 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
           >
             Enter workspace
           </button>
-
-          <p
-            style={{
-              margin: 0,
-              color: '#666666',
-              fontSize: '0.78rem',
-              letterSpacing: '0.08em',
-              fontWeight: 400,
-            }}
-          >
-            Evidence-based allergen screening from your product label
-          </p>
-          <span
-            style={{
-              color: '#444444',
-              fontSize: '0.66rem',
-              letterSpacing: '0.22em',
-              textTransform: 'uppercase',
-            }}
-          >
-            Scroll to enter
-          </span>
         </div>
 
         {/* Foil-dark handoff veil; the real workspace resolves beneath it at the end of the camera move. */}
