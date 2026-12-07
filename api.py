@@ -615,6 +615,7 @@ def _log_barcode_scan(
     prod: Dict[str, Any],
     analysis: Any,
     active_allergens: List[str],
+    custom_keywords: List[str],
     profile_name: str,
     annotated_img: Any = None,
 ) -> int:
@@ -650,6 +651,7 @@ def _log_barcode_scan(
         summary=summary,
         profile_name=profile_name,
         active_allergens=active_allergens,
+        custom_keywords=custom_keywords,
         matches=matches,
         precautionary=precautionary,
         contradictions=contradictions,
@@ -677,11 +679,16 @@ async def decode_barcode_image(request: Request) -> JSONResponse:
     upload_file = form.get("file")
     sample_bc = form.get("sample_barcode_filename")
     allergens_raw = form.get("allergens", '["milk","peanuts","tree_nuts","eggs","soy"]')
+    custom_raw = form.get("custom_keywords", "[]")
     profile_name = str(form.get("profile_name", "")).strip()
     try:
         active_allergens: List[str] = json.loads(str(allergens_raw))
     except Exception:
         active_allergens = ["milk", "peanuts", "tree_nuts", "eggs", "soy"]
+    try:
+        custom_keywords: List[str] = json.loads(str(custom_raw))
+    except Exception:
+        custom_keywords = []
 
     bgr = None
     if upload_file is not None and hasattr(upload_file, "read"):
@@ -701,12 +708,25 @@ async def decode_barcode_image(request: Request) -> JSONResponse:
         return JSONResponse({"error": "No valid barcode image provided."}, status_code=400)
 
     code, annotated = BarcodeService.detect_barcode_from_image(bgr)
+    preview_img = annotated if annotated is not None else bgr
+    image_height, image_width = preview_img.shape[:2]
     if not code:
-        return JSONResponse({"decoded": None, "annotated_image": _encode_img_b64(bgr), "message": "Could not detect EAN-13 barcode in image."})
+        return JSONResponse({
+            "decoded": None,
+            "annotated_image": _encode_img_b64(bgr),
+            "image_width": int(image_width),
+            "image_height": int(image_height),
+            "message": "Could not detect an EAN-13 or UPC-A barcode in this image. Use a sharp, straight-on photo with the full barcode visible.",
+        })
 
     prod = await asyncio.to_thread(BarcodeService.lookup_product, code, allow_network=True)
     ing = prod.get("ingredients_text") or "" if prod.get("status") == "success" else ""
-    analysis = matcher.analyze(extracted_text=ing, active_allergen_keys=active_allergens, enable_fuzzy=True) if ing else None
+    analysis = matcher.analyze(
+        extracted_text=ing,
+        active_allergen_keys=active_allergens,
+        custom_keywords=custom_keywords,
+        enable_fuzzy=True,
+    ) if ing else None
     highlighted_html = (
         AllergenMatcher.render_highlighted_html(
             extracted_text=analysis["zones"]["cleaned_text"],
@@ -724,13 +744,16 @@ async def decode_barcode_image(request: Request) -> JSONResponse:
             prod=prod,
             analysis=analysis,
             active_allergens=active_allergens,
+            custom_keywords=custom_keywords,
             profile_name=profile_name,
             annotated_img=annotated if annotated is not None else bgr,
         )
     return JSONResponse({
         "scan_id": scan_id,
         "decoded": code,
-        "annotated_image": _encode_img_b64(annotated if annotated is not None else bgr),
+        "annotated_image": _encode_img_b64(preview_img),
+        "image_width": int(image_width),
+        "image_height": int(image_height),
         "product": prod,
         "analysis": analysis,
         "highlighted_html": highlighted_html,
@@ -740,15 +763,25 @@ async def decode_barcode_image(request: Request) -> JSONResponse:
 async def lookup_barcode(request: Request) -> JSONResponse:
     code = request.path_params["code"]
     allergens_param = request.query_params.get("allergens", "")
+    custom_param = request.query_params.get("custom_keywords", "[]")
     profile_name = request.query_params.get("profile_name", "").strip()
     active_allergens = [a for a in allergens_param.split(",") if a] or ["milk", "peanuts", "tree_nuts", "eggs", "soy"]
+    try:
+        custom_keywords: List[str] = json.loads(custom_param)
+    except Exception:
+        custom_keywords = []
 
     prod = await asyncio.to_thread(BarcodeService.lookup_product, code, allow_network=True)
     if prod.get("status") != "success":
         return JSONResponse(prod, status_code=404)
 
     ing = prod.get("ingredients_text") or ""
-    analysis = matcher.analyze(extracted_text=ing, active_allergen_keys=active_allergens, enable_fuzzy=True) if ing else None
+    analysis = matcher.analyze(
+        extracted_text=ing,
+        active_allergen_keys=active_allergens,
+        custom_keywords=custom_keywords,
+        enable_fuzzy=True,
+    ) if ing else None
     highlighted_html = (
         AllergenMatcher.render_highlighted_html(
             extracted_text=analysis["zones"]["cleaned_text"],
@@ -764,6 +797,7 @@ async def lookup_barcode(request: Request) -> JSONResponse:
         prod=prod,
         analysis=analysis,
         active_allergens=active_allergens,
+        custom_keywords=custom_keywords,
         profile_name=profile_name,
     )
     return JSONResponse({"scan_id": scan_id, "product": prod, "analysis": analysis, "highlighted_html": highlighted_html})

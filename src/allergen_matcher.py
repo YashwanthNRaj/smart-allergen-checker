@@ -376,6 +376,7 @@ class AllergenMatcher:
                     continue
                 c_lower = c_clean.lower()
                 matched_prec_cats: List[str] = []
+                matched_prec_keys: List[str] = []
                 matched_prec_terms: List[str] = []
 
                 for cat_key in active_allergen_keys:
@@ -385,6 +386,7 @@ class AllergenMatcher:
                     hits = self._find_category_exact_matches(c_clean, c_clean, cat_key, cat_info)
                     if hits:
                         matched_prec_cats.append(cat_info["name"])
+                        matched_prec_keys.append(cat_key)
                         for h in hits:
                             matched_prec_terms.append(h["matched_term"])
                             precautionary_words.add(h["matched_term"].lower())
@@ -427,6 +429,7 @@ class AllergenMatcher:
                                     break
                         if matched_fuzzy_prec:
                             matched_prec_cats.append(cat_info["name"])
+                            matched_prec_keys.append(cat_key)
                             matched_prec_terms.append(matched_fuzzy_prec)
                             precautionary_words.add(matched_fuzzy_prec.lower())
 
@@ -435,6 +438,7 @@ class AllergenMatcher:
                     kw_c = kw.strip().lower()
                     if kw_c and re.search(rf'\b{re.escape(kw_c)}\b', c_lower):
                         matched_prec_cats.append(f"Custom: {kw.strip()}")
+                        matched_prec_keys.append("custom")
                         matched_prec_terms.append(kw.strip())
                         precautionary_words.add(kw_c)
 
@@ -443,6 +447,7 @@ class AllergenMatcher:
                     "evidence_context": c_clean,
                     "affects_profile": bool(matched_prec_cats),
                     "affected_categories": matched_prec_cats,
+                    "affected_category_keys": list(dict.fromkeys(matched_prec_keys)),
                     "matched_terms": matched_prec_terms,
                     "note": (
                         f"Cross-contamination advisory mentioning selected profile: {', '.join(matched_prec_cats)}."

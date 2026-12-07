@@ -4,6 +4,7 @@ import { getPrefetchedAllergens } from '../utils/prefetch'
 import {
   Upload,
   Camera,
+  Barcode,
   ChevronDown,
   Plus,
   Search,
@@ -110,6 +111,26 @@ function toTitleCase(str: string): string {
 function shortCategoryName(categoryName: string, key: string): string {
   if (CATEGORY_LABEL_MAP[key]) return CATEGORY_LABEL_MAP[key]
   return categoryName.split('/')[0].trim()
+}
+
+function resolveProfileKey(categoryNames: string[] = [], explicitKey?: string | null): string | null {
+  if (explicitKey === 'custom') return 'custom'
+  if (explicitKey && CATEGORY_LABEL_MAP[explicitKey]) return explicitKey
+  return (
+    ALL_ALLERGENS.find((allergen) =>
+      categoryNames.some((category) => {
+        const normalizedCategory = category.toLowerCase().replace(/[^a-z]/g, '')
+        const normalizedLabel = allergen.label.toLowerCase().replace(/[^a-z]/g, '')
+        const normalizedKey = allergen.key.toLowerCase().replace(/[^a-z]/g, '')
+        return (
+          normalizedCategory.includes(normalizedLabel) ||
+          normalizedLabel.includes(normalizedCategory) ||
+          normalizedCategory.includes(normalizedKey) ||
+          normalizedKey.includes(normalizedCategory)
+        )
+      })
+    )?.key || null
+  )
 }
 
 function matchFlaggedTokenIndices(boxes: TokenBox[], phrases: string[]): Set<number> {
@@ -247,12 +268,16 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
   const [editingOcr, setEditingOcr] = useState(false)
   const [manualText, setManualText] = useState('')
   const [dragOver, setDragOver] = useState(false)
+  const [barcodeValue, setBarcodeValue] = useState('')
+  const [barcodeBusy, setBarcodeBusy] = useState(false)
 
   // Profile selector & SQLite state
-  const [profiles, setProfiles] = useState<Array<{ name: string; allergens: string[] }>>([
-    { name: 'Default Profile', allergens: ['peanuts', 'milk'] },
+  const [profiles, setProfiles] = useState<Array<{ name: string; allergens: string[]; custom_keywords: string[] }>>([
+    { name: 'Default Profile', allergens: ['peanuts', 'milk'], custom_keywords: [] },
   ])
   const [activeProfileName, setActiveProfileName] = useState('Default Profile')
+  const [customKeywords, setCustomKeywords] = useState<string[]>([])
+  const [newCustomKeyword, setNewCustomKeyword] = useState('')
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [creatingProfile, setCreatingProfile] = useState(false)
   const [newProfileName, setNewProfileName] = useState('')
@@ -280,6 +305,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
   const [newSynTerm, setNewSynTerm] = useState('')
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const barcodeFileInputRef = useRef<HTMLInputElement>(null)
   const profileGridRef = useRef<HTMLDivElement>(null)
   const profilePillRefs = useRef<Record<string, HTMLButtonElement | null>>({})
 
@@ -298,11 +324,12 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
     let active = true
     getPrefetchedAllergens().then((d) => {
       if (!active || !d?.profiles) return
-      const incoming: Array<{ name: string; allergens: string[] }> = Array.isArray(d.profiles)
-        ? d.profiles.map((p: any) => ({ name: p.name, allergens: p.allergens || [] }))
+      const incoming: Array<{ name: string; allergens: string[]; custom_keywords: string[] }> = Array.isArray(d.profiles)
+        ? d.profiles.map((p: any) => ({ name: p.name, allergens: p.allergens || [], custom_keywords: p.custom_keywords || [] }))
         : Object.entries(d.profiles).map(([name, val]: [string, any]) => ({
             name,
             allergens: Array.isArray(val?.allergens) ? val.allergens : [],
+            custom_keywords: Array.isArray(val?.custom_keywords) ? val.custom_keywords : [],
           }))
       if (!incoming.length) return
       setProfiles((prev) => {
@@ -356,6 +383,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
       try {
         const fd = new FormData()
         fd.append('allergens', JSON.stringify(selectedAllergens))
+        fd.append('custom_keywords', JSON.stringify(customKeywords))
         fd.append('profile_name', activeProfileName)
         fd.append('enable_fuzzy', String(enableFuzzy))
         fd.append('fuzzy_threshold', String(fuzzyThreshold))
@@ -375,8 +403,119 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
         setScanning(false)
       }
     },
-    [selectedAllergens, activeProfileName, enableFuzzy, fuzzyThreshold, enableExpiry]
+    [selectedAllergens, customKeywords, activeProfileName, enableFuzzy, fuzzyThreshold, enableExpiry]
   )
+
+  const applyBarcodeResult = useCallback((data: any, sourceImage?: string) => {
+    const product = data?.product
+    const analysis = data?.analysis
+    if (!data?.decoded && !product?.barcode) {
+      throw new Error(data?.message || 'No EAN-13 or UPC-A barcode was detected. Use a sharp, straight-on photo with the full code visible.')
+    }
+    if (product?.status !== 'success' || !analysis) {
+      throw new Error(product?.message || `Barcode ${data?.decoded || product?.barcode} was read, but no ingredient record was found to screen.`)
+    }
+
+    const ingredientText = product.ingredients_text || ''
+    const evidenceImage = sourceImage || data.annotated_image || null
+    setScanResult({
+      scan_id: data.scan_id,
+      product_name: `${product.product_name || 'Barcode product'}${product.brands ? ` · ${product.brands}` : ''}`,
+      verdict: analysis.verdict,
+      status_color: analysis.status_color,
+      summary: analysis.summary,
+      matches: analysis.matches || [],
+      precautionary: analysis.precautionary || [],
+      contradictions: analysis.contradictions || [],
+      uncertainty_reasons: analysis.uncertainty_reasons || [],
+      flagged_words: analysis.flagged_words || [],
+      precautionary_words: analysis.precautionary_words || [],
+      zones: analysis.zones || {},
+      chemical_formulas: analysis.chemical_formulas || [],
+      highlighted_html: data.highlighted_html || '',
+      date_stats: analysis.date_stats || {},
+      quality_stats: { score: 100, status: product.source || 'Barcode catalog', issues: [] },
+      ocr_stats: {
+        full_text: ingredientText,
+        total_words: ingredientText.trim().split(/\s+/).filter(Boolean).length,
+        avg_confidence: 100,
+        raw_avg_confidence: 100,
+        confidence_label: `Barcode ${product.barcode || data.decoded} · ${product.source || 'catalog'}`,
+        selected_variant: 'barcode_catalog',
+        is_uncertain: false,
+      },
+      token_boxes: [],
+      original_image: evidenceImage,
+      evidence_image: evidenceImage,
+      image_width: data.image_width,
+      image_height: data.image_height,
+      barcode: product.barcode || data.decoded,
+      barcode_product: product,
+    })
+    setManualText(ingredientText)
+    setEditingOcr(false)
+    setHoveredTerm(null)
+    setHighlightedAllergenKey(null)
+    setInspectorTab(evidenceImage ? 'original' : 'text')
+    setBarcodeValue(product.barcode || data.decoded || '')
+  }, [])
+
+  const runBarcodeImageScan = useCallback(
+    async (file: File) => {
+      const isValidImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|tiff?)$/i.test(file.name)
+      if (!isValidImage) {
+        setScanError('Barcode reading needs an image file: PNG, JPG, WEBP, BMP, or TIFF.')
+        return
+      }
+      setBarcodeBusy(true)
+      setScanning(true)
+      setScanError(null)
+      try {
+        const fd = new FormData()
+        fd.append('file', file)
+        fd.append('allergens', JSON.stringify(selectedAllergens))
+        fd.append('custom_keywords', JSON.stringify(customKeywords))
+        fd.append('profile_name', activeProfileName)
+        const resp = await fetch('/api/barcode-image', { method: 'POST', body: fd })
+        const data = await resp.json().catch(() => null)
+        if (!resp.ok || !data) throw new Error(data?.error || `Barcode scan failed (${resp.status})`)
+        applyBarcodeResult(data)
+      } catch (err: any) {
+        setScanError(err?.message || 'Could not read that barcode image.')
+      } finally {
+        setBarcodeBusy(false)
+        setScanning(false)
+      }
+    },
+    [activeProfileName, applyBarcodeResult, customKeywords, selectedAllergens]
+  )
+
+  const lookupBarcode = useCallback(async () => {
+    const code = barcodeValue.replace(/[^0-9]/g, '')
+    if (code.length < 8 || code.length > 14) {
+      setScanError('Enter a valid 8–14 digit product barcode.')
+      return
+    }
+    setBarcodeBusy(true)
+    setScanning(true)
+    setScanError(null)
+    try {
+      const params = new URLSearchParams({
+        allergens: selectedAllergens.join(','),
+        custom_keywords: JSON.stringify(customKeywords),
+        profile_name: activeProfileName,
+      })
+      const resp = await fetch(`/api/barcode/${code}?${params.toString()}`)
+      const data = await resp.json().catch(() => null)
+      if (!resp.ok || !data) throw new Error(data?.message || data?.error || `Barcode lookup failed (${resp.status})`)
+      applyBarcodeResult({ ...data, decoded: code })
+    } catch (err: any) {
+      setScanError(err?.message || 'Could not look up that barcode.')
+    } finally {
+      setBarcodeBusy(false)
+      setScanning(false)
+    }
+  }, [activeProfileName, applyBarcodeResult, barcodeValue, customKeywords, selectedAllergens])
 
   const captureCameraFrame = () => {
     const video = videoRef.current
@@ -398,7 +537,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
   }
 
   const liveReverify = useCallback(
-    async (nextAllergens: string[], textOverride?: string) => {
+    async (nextAllergens: string[], textOverride?: string, customOverride: string[] = customKeywords) => {
       const targetText = textOverride !== undefined ? textOverride : scanResult?.ocr_stats?.full_text || ''
       if (!targetText.trim()) return
 
@@ -413,6 +552,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
           body: JSON.stringify({
             text: targetText,
             allergens: nextAllergens,
+            custom_keywords: customOverride,
             enable_fuzzy: enableFuzzy,
             fuzzy_threshold: fuzzyThreshold,
             ocr_uncertain: textOverride !== undefined ? false : isLowConf,
@@ -490,7 +630,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
         setScanError(err?.message || 'Unable to verify text right now. Check backend server connection.')
       }
     },
-    [scanResult, enableFuzzy, fuzzyThreshold, activeProfileName]
+    [scanResult, customKeywords, enableFuzzy, fuzzyThreshold, activeProfileName]
   )
 
   useEffect(() => {
@@ -533,8 +673,10 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
     setHighlightedAllergenKey(null)
   }
 
-  const applyAllergenSelection = (next: string[], presetName?: string) => {
+  const applyAllergenSelection = (next: string[], presetName?: string, nextCustomKeywords?: string[]) => {
     setSelectedAllergens(next)
+    const keywords = nextCustomKeywords ?? customKeywords
+    if (nextCustomKeywords) setCustomKeywords(nextCustomKeywords)
     if (presetName) {
       setActiveProfileName(presetName)
       setProfileStatus('Saved on this device')
@@ -542,7 +684,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
     } else {
       setProfileStatus('Unsaved changes')
     }
-    liveReverify(next)
+    liveReverify(next, undefined, keywords)
   }
 
   const toggleAllergen = (key: string) => {
@@ -557,19 +699,44 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
     if (!targetName) return
     setProfiles((prev) => {
       const filtered = prev.filter((p) => p.name !== targetName)
-      return [{ name: targetName, allergens: [...selectedAllergens] }, ...filtered]
+      return [{ name: targetName, allergens: [...selectedAllergens], custom_keywords: [...customKeywords] }, ...filtered]
     })
     setActiveProfileName(targetName)
     try {
       await fetch('/api/profiles', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: targetName, allergens: selectedAllergens, custom_keywords: [] }),
+        body: JSON.stringify({ name: targetName, allergens: selectedAllergens, custom_keywords: customKeywords }),
       })
       setProfileStatus('Saved on this device')
     } catch {
       setProfileStatus('Saved on this device')
     }
+  }
+
+  const addCustomKeyword = () => {
+    const cleaned = newCustomKeyword.trim().replace(/\s+/g, ' ')
+    if (cleaned.length < 2) {
+      setScanError('Enter at least two characters for a personal ingredient watch term.')
+      return
+    }
+    if (customKeywords.some((keyword) => keyword.toLowerCase() === cleaned.toLowerCase())) {
+      setNewCustomKeyword('')
+      return
+    }
+    const next = [...customKeywords, cleaned]
+    setCustomKeywords(next)
+    setNewCustomKeyword('')
+    setProfileStatus('Unsaved changes')
+    void liveReverify(selectedAllergens, undefined, next)
+  }
+
+  const removeCustomKeyword = (keyword: string) => {
+    const next = customKeywords.filter((item) => item !== keyword)
+    setCustomKeywords(next)
+    setProfileStatus('Unsaved changes')
+    if (highlightedAllergenKey === 'custom') clearAllergenFocus()
+    void liveReverify(selectedAllergens, undefined, next)
   }
 
   const handleDownloadPdf = async () => {
@@ -666,10 +833,47 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
     [scanResult?.matches]
   )
 
+  const getOverlayPrecautionary = useCallback(
+    (words: string[]): { term: string; categoryKey: string | null } | null => {
+      const normalizedWords = words.map((word) => word.toLowerCase().replace(/[^a-z0-9]/g, '')).filter(Boolean)
+      if (!normalizedWords.length) return null
+
+      let best: { term: string; categoryKey: string | null } | null = null
+      let bestScore = 0
+      for (const advisory of scanResult?.precautionary || []) {
+        const terms: string[] = Array.isArray(advisory.matched_terms) ? advisory.matched_terms : []
+        const categories: string[] = Array.isArray(advisory.affected_categories) ? advisory.affected_categories : []
+        const explicitKey = Array.isArray(advisory.affected_category_keys)
+          ? advisory.affected_category_keys[0]
+          : advisory.category_key
+        for (const term of terms) {
+          const termWords = term.toLowerCase().split(/\s+/).map((word: string) => word.replace(/[^a-z0-9]/g, '')).filter(Boolean)
+          const score = termWords.reduce(
+            (total: number, termWord: string) =>
+              total + (normalizedWords.some((boxWord) => boxWord === termWord || boxWord.includes(termWord) || termWord.includes(boxWord)) ? 1 : 0),
+            0
+          )
+          if (score > bestScore) {
+            bestScore = score
+            best = { term, categoryKey: resolveProfileKey(categories, explicitKey) }
+          }
+        }
+      }
+      return bestScore > 0 ? best : null
+    },
+    [scanResult?.precautionary]
+  )
+
   const focusAllergen = useCallback((match: MatchRule | null) => {
     if (!match) return
     setHoveredTerm(match.matched_term.split('≈')[0].trim())
     setHighlightedAllergenKey(match.category_key)
+  }, [])
+
+  const focusPrecautionaryEvidence = useCallback((evidence: { term: string; categoryKey: string | null } | null) => {
+    if (!evidence) return
+    setHoveredTerm(evidence.term)
+    setHighlightedAllergenKey(evidence.categoryKey)
   }, [])
 
   const clearAllergenFocus = useCallback(() => {
@@ -880,6 +1084,20 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
           if (f) {
             setTopNav('scanner')
             void runScan(f)
+          }
+        }}
+      />
+      <input
+        ref={barcodeFileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ''
+          if (f) {
+            setTopNav('scanner')
+            void runBarcodeImageScan(f)
           }
         }}
       />
@@ -1182,7 +1400,11 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                                 ? '#D97706'
                                 : '#0284C7'
                           const overlayMatch = mb.kind === 'allergen' ? getOverlayMatch(mb.words) : null
-                          const isSelected = overlayMatch?.category_key === highlightedAllergenKey
+                          const overlayPrecautionary = mb.kind === 'precautionary' ? getOverlayPrecautionary(mb.words) : null
+                          const interactiveEvidence = overlayMatch || overlayPrecautionary
+                          const isSelected =
+                            overlayMatch?.category_key === highlightedAllergenKey ||
+                            overlayPrecautionary?.categoryKey === highlightedAllergenKey
 
                           return (
                             <rect
@@ -1197,19 +1419,35 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                               stroke={isSelected ? '#F59E0B' : strokeColor}
                               strokeWidth={isSelected || isHovered ? 3.4 : 2.1}
                               strokeDasharray={mb.kind === 'uncertain' ? '5 3' : mb.kind === 'formula' ? '3 2' : undefined}
-                              role={overlayMatch ? 'button' : undefined}
-                              tabIndex={overlayMatch ? 0 : undefined}
-                              aria-label={overlayMatch ? `Highlight ${shortCategoryName(overlayMatch.category_name, overlayMatch.category_key)} evidence` : undefined}
-                              className={overlayMatch ? 'cursor-pointer' : undefined}
-                              onPointerDown={() => focusAllergen(overlayMatch)}
-                              onMouseEnter={() => focusAllergen(overlayMatch)}
-                              onMouseLeave={() => overlayMatch && clearAllergenFocus()}
-                              onFocus={() => focusAllergen(overlayMatch)}
-                              onBlur={() => overlayMatch && clearAllergenFocus()}
+                              role={interactiveEvidence ? 'button' : undefined}
+                              tabIndex={interactiveEvidence ? 0 : undefined}
+                              aria-label={
+                                overlayMatch
+                                  ? `Highlight ${shortCategoryName(overlayMatch.category_name, overlayMatch.category_key)} evidence`
+                                  : overlayPrecautionary?.categoryKey
+                                    ? `Highlight ${CATEGORY_LABEL_MAP[overlayPrecautionary.categoryKey]} advisory`
+                                    : undefined
+                              }
+                              className={interactiveEvidence ? 'cursor-pointer' : undefined}
+                              onPointerDown={() => {
+                                if (overlayMatch) focusAllergen(overlayMatch)
+                                else focusPrecautionaryEvidence(overlayPrecautionary)
+                              }}
+                              onMouseEnter={() => {
+                                if (overlayMatch) focusAllergen(overlayMatch)
+                                else focusPrecautionaryEvidence(overlayPrecautionary)
+                              }}
+                              onMouseLeave={() => interactiveEvidence && clearAllergenFocus()}
+                              onFocus={() => {
+                                if (overlayMatch) focusAllergen(overlayMatch)
+                                else focusPrecautionaryEvidence(overlayPrecautionary)
+                              }}
+                              onBlur={() => interactiveEvidence && clearAllergenFocus()}
                               onKeyDown={(event) => {
-                                if (overlayMatch && (event.key === 'Enter' || event.key === ' ')) {
+                                if (interactiveEvidence && (event.key === 'Enter' || event.key === ' ')) {
                                   event.preventDefault()
-                                  focusAllergen(overlayMatch)
+                                  if (overlayMatch) focusAllergen(overlayMatch)
+                                  else focusPrecautionaryEvidence(overlayPrecautionary)
                                 }
                               }}
                             />
@@ -1279,6 +1517,12 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                           >
                             <ClipboardPaste size={12} /> Paste Ingredients
                           </button>
+                          <button
+                            onClick={() => barcodeFileInputRef.current?.click()}
+                            className="px-3.5 py-1.5 rounded-md bg-amber-400/[0.08] border border-amber-300/25 text-amber-100 text-xs hover:bg-amber-400/[0.14] hover:border-amber-200/45 transition-colors inline-flex items-center gap-1.5"
+                          >
+                            <Barcode size={13} /> Scan Barcode
+                          </button>
                         </div>
                       </>
                     )}
@@ -1324,7 +1568,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                 </div>
               </div>
 
-              {/* Bottom Dual CTA: Dashed Upload Label | Solid Use Camera */}
+              {/* Capture and barcode actions */}
               <div className="grid grid-cols-2 gap-3 pt-0.5">
                 <button
                   onClick={() => fileInputRef.current?.click()}
@@ -1352,6 +1596,42 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                   <Camera size={14} className="text-[#D95B1C]" />
                   <span>Use Camera</span>
                 </button>
+              </div>
+              <div className="rounded-lg border border-amber-300/15 bg-amber-400/[0.035] px-3 py-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0 text-xs text-amber-100">
+                  <Barcode size={15} className="text-amber-300" />
+                  <span className="font-medium">Barcode lookup</span>
+                </div>
+                <input
+                  value={barcodeValue}
+                  onChange={(e) => setBarcodeValue(e.target.value.replace(/[^0-9]/g, ''))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') void lookupBarcode()
+                  }}
+                  inputMode="numeric"
+                  maxLength={14}
+                  placeholder="EAN-13 / UPC-A"
+                  aria-label="Product barcode number"
+                  className="min-w-0 flex-1 h-8 rounded-md border border-white/[0.10] bg-[#090A0D] px-2.5 font-mono-code text-xs text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-amber-300/60"
+                />
+                <div className="grid grid-cols-2 gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => barcodeFileInputRef.current?.click()}
+                    disabled={barcodeBusy}
+                    className="h-8 px-3 rounded-md border border-white/[0.10] text-xs text-zinc-200 hover:border-white/25 hover:bg-white/[0.04] disabled:opacity-50 transition-colors"
+                  >
+                    Photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void lookupBarcode()}
+                    disabled={barcodeBusy}
+                    className="h-8 px-3 rounded-md bg-amber-400 text-xs font-semibold text-[#221405] hover:bg-amber-300 disabled:opacity-50 transition-colors"
+                  >
+                    {barcodeBusy ? 'Reading…' : 'Lookup'}
+                  </button>
+                </div>
               </div>
             </section>
 
@@ -1501,17 +1781,10 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                             ? shortCategoryName(p.category_name, p.category_key || '')
                             : 'Facility'
                         const primaryTerm = Array.isArray(p.matched_terms) && p.matched_terms[0] ? p.matched_terms[0] : null
-                        const resolvedPrecKey =
-                          p.category_key ||
-                          ALL_ALLERGENS.find((a) =>
-                            cats.some((c) => {
-                              const normC = c.toLowerCase().replace(/[^a-z]/g, '')
-                              const normL = a.label.toLowerCase().replace(/[^a-z]/g, '')
-                              const normK = a.key.toLowerCase().replace(/[^a-z]/g, '')
-                              return normC.includes(normL) || normL.includes(normC) || normC.includes(normK) || normK.includes(normC)
-                            })
-                          )?.key ||
-                          null
+                        const resolvedPrecKey = resolveProfileKey(
+                          cats,
+                          Array.isArray(p.affected_category_keys) ? p.affected_category_keys[0] : p.category_key
+                        )
                         const focusPrecautionary = () => {
                           if (primaryTerm) setHoveredTerm(primaryTerm)
                           if (resolvedPrecKey) setHighlightedAllergenKey(resolvedPrecKey)
@@ -1585,7 +1858,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                         {profiles.map((p) => (
                           <button
                             key={p.name}
-                            onClick={() => applyAllergenSelection(p.allergens, p.name)}
+                            onClick={() => applyAllergenSelection(p.allergens, p.name, p.custom_keywords)}
                             role="option"
                             aria-selected={p.name === activeProfileName}
                             className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 ${
@@ -1648,6 +1921,28 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                           ) : (
                             active && <span className="w-1.5 h-1.5 rounded-full bg-[#D95B1C] shrink-0 ml-1" />
                           )}
+                        </button>
+                      )
+                    })}
+                    {customKeywords.map((keyword) => {
+                      const isHighlighted = highlightedAllergenKey === 'custom' && hoveredTerm?.toLowerCase() === keyword.toLowerCase()
+                      return (
+                        <button
+                          key={`custom-${keyword}`}
+                          ref={(element) => {
+                            profilePillRefs.current.custom = element
+                          }}
+                          onClick={() => removeCustomKeyword(keyword)}
+                          title="Personal watch term — click to remove"
+                          aria-current={isHighlighted ? 'true' : undefined}
+                          className={`min-w-0 flex items-center justify-between px-2.5 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                            isHighlighted
+                              ? 'border-[#FCD34D] bg-[#F59E0B] text-[#1C1206] shadow-[0_5px_16px_rgba(245,158,11,0.26)]'
+                              : 'border-violet-400/40 bg-violet-500/[0.11] text-violet-100 hover:bg-violet-500/[0.18]'
+                          }`}
+                        >
+                          <span className="truncate">{keyword}</span>
+                          <X size={12} className="shrink-0 ml-1.5" aria-label={`Remove ${keyword}`} />
                         </button>
                       )
                     })}
@@ -2490,7 +2785,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                   {profiles.map((preset) => (
                     <button
                       key={preset.name}
-                      onClick={() => applyAllergenSelection(preset.allergens, preset.name)}
+                      onClick={() => applyAllergenSelection(preset.allergens, preset.name, preset.custom_keywords)}
                       className={`px-2 py-0.5 rounded text-[11px] border transition-colors ${
                         activeProfileName === preset.name
                           ? 'border-[#A94918] bg-[#19120D] text-[#E06825]'
@@ -2531,6 +2826,53 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                     )
                   })}
                 </div>
+              </div>
+
+              <div className="pt-4 border-t border-white/[0.07] space-y-2.5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <div>
+                    <h4 className="text-xs font-medium text-zinc-300 uppercase tracking-wider">Personal ingredient watchlist</h4>
+                    <p className="mt-1 text-[11px] leading-4 text-zinc-500">
+                      Add a word or phrase to flag in every scan. It is matched exactly and shown as a user-defined alert; it is not a regulated allergen category.
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-[10px] font-mono-code text-violet-300">{customKeywords.length} active</span>
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    value={newCustomKeyword}
+                    onChange={(e) => setNewCustomKeyword(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        addCustomKeyword()
+                      }
+                    }}
+                    placeholder="e.g. monk fruit, caffeine, a personal trigger"
+                    maxLength={80}
+                    className="min-w-0 flex-1 bg-[#09090C] border border-white/10 rounded-md px-3 py-1.5 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:border-violet-400/70"
+                  />
+                  <button
+                    onClick={addCustomKeyword}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-violet-500/80 hover:bg-violet-400 text-white text-xs font-medium transition-colors"
+                  >
+                    <Plus size={12} /> Add
+                  </button>
+                </div>
+                {customKeywords.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {customKeywords.map((keyword) => (
+                      <button
+                        key={`watch-${keyword}`}
+                        onClick={() => removeCustomKeyword(keyword)}
+                        title="Remove watch term"
+                        className="inline-flex items-center gap-1 rounded-full border border-violet-400/35 bg-violet-500/[0.10] px-2.5 py-1 text-[11px] text-violet-100 hover:bg-violet-500/[0.18] transition-colors"
+                      >
+                        {keyword} <X size={11} />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="pt-4 border-t border-white/[0.07] space-y-3 text-xs text-zinc-300">

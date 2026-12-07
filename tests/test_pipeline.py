@@ -78,12 +78,23 @@ class TestAllergenCheckerSuite(unittest.TestCase):
         self.assertEqual(matched_cats, {"soy"})
         self.assertEqual(len(res["precautionary"]), 1)
         self.assertTrue(res["precautionary"][0]["affects_profile"])
+        self.assertEqual(res["precautionary"][0]["affected_category_keys"], ["milk", "peanuts"])
 
     def test_fuzzy_ocr_typo_recovery(self):
         text = "INGREDIENTS: Sugar, Palm Oil, Sodium Caselnate, S0ya Lecithin, Salt."
         res = self.matcher.analyze(text, ["milk", "soy"], enable_fuzzy=True, fuzzy_threshold=82.0)
         matched_cats = {m["category_key"] for m in res["matches"]}
         self.assertEqual(matched_cats, {"milk", "soy"})
+
+    def test_custom_watch_term_is_reported_and_marks_advisory(self):
+        text = "INGREDIENTS: Sugar, Caffeine, Cocoa. May contain monk fruit."
+        res = self.matcher.analyze(text, ["milk"], custom_keywords=["caffeine", "monk fruit"])
+        custom_matches = [m for m in res["matches"] if m["category_key"] == "custom"]
+        self.assertEqual([m["matched_term"] for m in custom_matches], ["caffeine"])
+        self.assertEqual(custom_matches[0]["match_type"], "User Custom Keyword")
+        self.assertIn("caffeine", res["flagged_words"])
+        self.assertEqual(res["precautionary"][0]["affected_category_keys"], ["custom"])
+        self.assertIn("monk fruit", res["precautionary_words"])
 
     def test_chemical_formula_normalization_and_safe_allergen_mapping(self):
         text = (
