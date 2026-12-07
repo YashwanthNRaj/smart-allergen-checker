@@ -18,6 +18,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
   const scrollTrackRef = useRef<HTMLDivElement>(null)
   const scrollProgressRef = useRef(0)
   const scrollFrameRef = useRef<number | null>(null)
+  const autoScrollAnimRef = useRef<number | null>(null)
   const triggeredRef = useRef(false)
 
   const headerRef = useRef<HTMLElement>(null)
@@ -95,14 +96,49 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
         cancelAnimationFrame(scrollFrameRef.current)
         scrollFrameRef.current = null
       }
+      if (autoScrollAnimRef.current !== null) {
+        cancelAnimationFrame(autoScrollAnimRef.current)
+        autoScrollAnimRef.current = null
+      }
     }
   }, [applyScrollVisuals, onLaunchScanner])
 
   const advanceToWorkspace = () => {
     const el = scrollTrackRef.current
     if (!el || triggeredRef.current) return
-    const top = Math.max(0, el.offsetHeight - window.innerHeight)
-    window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' })
+    const targetTop = Math.max(0, el.offsetHeight - window.innerHeight)
+    if (reduceMotion) {
+      window.scrollTo({ top: targetTop, behavior: 'auto' })
+      return
+    }
+    if (autoScrollAnimRef.current !== null) {
+      cancelAnimationFrame(autoScrollAnimRef.current)
+      autoScrollAnimRef.current = null
+    }
+    const startTop = window.scrollY
+    const distance = targetTop - startTop
+    if (distance <= 0) return
+
+    const durationMs = 2200
+    const startTime = performance.now()
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+
+    const step = (now: number) => {
+      if (triggeredRef.current) {
+        autoScrollAnimRef.current = null
+        return
+      }
+      const elapsed = now - startTime
+      const t = Math.min(1, elapsed / durationMs)
+      window.scrollTo(0, startTop + distance * easeInOutCubic(t))
+      if (t < 1) {
+        autoScrollAnimRef.current = requestAnimationFrame(step)
+      } else {
+        autoScrollAnimRef.current = null
+      }
+    }
+    autoScrollAnimRef.current = requestAnimationFrame(step)
   }
 
   const handleImmediateNav = (fn: () => void) => {
