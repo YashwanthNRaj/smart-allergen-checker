@@ -406,7 +406,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
     [selectedAllergens, customKeywords, activeProfileName, enableFuzzy, fuzzyThreshold, enableExpiry]
   )
 
-  const applyBarcodeResult = useCallback((data: any, sourceImage?: string) => {
+  const applyBarcodeResult = useCallback((data: any) => {
     const product = data?.product
     const analysis = data?.analysis
     if (!data?.decoded && !product?.barcode) {
@@ -417,7 +417,6 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
     }
 
     const ingredientText = product.ingredients_text || ''
-    const evidenceImage = sourceImage || data.annotated_image || null
     setScanResult({
       scan_id: data.scan_id,
       product_name: `${product.product_name || 'Barcode product'}${product.brands ? ` · ${product.brands}` : ''}`,
@@ -445,10 +444,13 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
         is_uncertain: false,
       },
       token_boxes: [],
-      original_image: evidenceImage,
-      evidence_image: evidenceImage,
-      image_width: data.image_width,
-      image_height: data.image_height,
+      // A barcode photo can identify a product, but it is not label evidence.
+      // Keep the inspector focused on the catalog's ingredient text instead of
+      // presenting the barcode as though it were an OCR ingredient label.
+      original_image: null,
+      evidence_image: null,
+      image_width: null,
+      image_height: null,
       barcode: product.barcode || data.decoded,
       barcode_product: product,
     })
@@ -456,7 +458,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
     setEditingOcr(false)
     setHoveredTerm(null)
     setHighlightedAllergenKey(null)
-    setInspectorTab(evidenceImage ? 'original' : 'text')
+    setInspectorTab('text')
     setBarcodeValue(product.barcode || data.decoded || '')
   }, [])
 
@@ -1516,12 +1518,6 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                             className="px-3.5 py-1.5 rounded-md bg-[#191A21] border border-white/10 text-zinc-200 text-xs hover:border-white/25 transition-colors inline-flex items-center gap-1.5"
                           >
                             <ClipboardPaste size={12} /> Paste Ingredients
-                          </button>
-                          <button
-                            onClick={() => barcodeFileInputRef.current?.click()}
-                            className="px-3.5 py-1.5 rounded-md bg-amber-400/[0.08] border border-amber-300/25 text-amber-100 text-xs hover:bg-amber-400/[0.14] hover:border-amber-200/45 transition-colors inline-flex items-center gap-1.5"
-                          >
-                            <Barcode size={13} /> Scan Barcode
                           </button>
                         </div>
                       </>
