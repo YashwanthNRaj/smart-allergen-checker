@@ -4,6 +4,7 @@ Seshadripuram Institute of Technology, Mysuru - AIML Miniproject (BCS586)
 """
 
 from concurrent.futures import ThreadPoolExecutor
+import os
 import re
 import cv2
 import numpy as np
@@ -307,24 +308,23 @@ class OCREngine:
 
     def extract_best(self, candidates: Dict[str, np.ndarray], quality_stats: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
-        Multi-pass adaptive OCR selection:
-        1. Evaluate 'deskewed_clahe', 'deskewed_raw', and 'flat_norm' (PSM 6).
-        2. If dark packaging, mixed font sizes, or moderate confidence, evaluate PSM 4,
-           'inverted_clahe', and 'adaptive' and pick the pass with highest structural score.
+        Fast multi-pass adaptive OCR selection:
+        1. Evaluate 'deskewed_clahe' and 'deskewed_raw' (PSM 6) in parallel.
+        2. Fast-path return when confident (>= 70%) and structurally readable (>= 8 long words).
+        3. Otherwise probe 'flat_norm', 'inverted_clahe', 'adaptive', and 'PSM 4' in parallel.
         """
+        os.environ.setdefault("OMP_THREAD_LIMIT", "1")
         primary_img = candidates.get("deskewed_clahe")
-        best_res = self._run_tesseract_pass(primary_img, psm=6)
-        best_res["selected_variant"] = "deskewed_clahe (PSM 6)"
-        best_img = primary_img
-
-        # Compare clean deskewed grayscale & illumination-flattened pass in parallel
-        initial_jobs = []
         raw_deskewed_img = candidates.get("deskewed_raw")
+
+        initial_jobs = []
+        if primary_img is not None:
+            initial_jobs.append(("deskewed_clahe (PSM 6)", primary_img))
         if raw_deskewed_img is not None:
             initial_jobs.append(("deskewed_raw (PSM 6)", raw_deskewed_img))
-        flat_img = candidates.get("flat_norm")
-        if flat_img is not None:
-            initial_jobs.append(("flat_norm (PSM 6)", flat_img))
+
+        best_res: Optional[Dict[str, Any]] = None
+        best_img = primary_img
 
         if initial_jobs:
             with ThreadPoolExecutor(max_workers=2) as pool:
@@ -335,49 +335,54 @@ class OCREngine:
                 for label, img, fut in futures:
                     cand_res = fut.result()
                     cand_res["selected_variant"] = label
-                    if cand_res["pass_score"] > best_res["pass_score"] + 0.005 or (
-                        not cand_res["is_uncertain"] and cand_res["alpha_word_count"] >= best_res["alpha_word_count"] + 6
+                    if best_res is None or (
+                        cand_res["pass_score"] > best_res["pass_score"] + 0.005
+                        or (not cand_res["is_uncertain"] and cand_res["alpha_word_count"] >= best_res["alpha_word_count"] + 6)
                     ):
                         best_res = cand_res
                         best_img = img
 
-        # Fast path: crisp high-confidence light-background label
+        if best_res is None:
+            best_res = self._run_tesseract_pass(primary_img, psm=6)
+            best_res["selected_variant"] = "deskewed_clahe (PSM 6)"
+
+        # Fast path: confident, readable label (2 passes total)
         if (
             not best_res["is_uncertain"]
-            and best_res["avg_confidence"] >= 84.0
-            and best_res["long_alpha_count"] >= 12
+            and best_res["safety_confidence"] >= 70.0
+            and best_res["long_alpha_count"] >= 8
         ):
             return self._attach_formula_evidence(best_res, best_img)
 
-        # Otherwise probe PSM 4 (single column), PSM 3 (multi-column), inverted polarity, and adaptive threshold
+        # Otherwise probe illumination-flattened, inverted polarity, and adaptive threshold in parallel
         mean_val = float(np.mean(primary_img)) if primary_img is not None else 128.0
         probe_plan = []
-        if best_img is not None:
-            base_name = best_res["selected_variant"].split(" ")[0]
-            probe_plan.append((f"{base_name} (PSM 4)", best_img, 4))
-            probe_plan.append((f"{base_name} (PSM 3)", best_img, 3))
-        if mean_val < 130.0 or best_res["avg_confidence"] < 88.0 or best_res["long_alpha_count"] < 14:
+        if "flat_norm" in candidates:
+            probe_plan.append(("flat_norm (PSM 6)", candidates["flat_norm"], 6))
+        if mean_val < 125.0 or best_res["safety_confidence"] < 70.0 or best_res["long_alpha_count"] < 8:
             if "inverted_clahe" in candidates:
                 probe_plan.append(("inverted_clahe (PSM 6)", candidates["inverted_clahe"], 6))
-            if "flat_inv" in candidates:
+            if mean_val < 115.0 and "flat_inv" in candidates:
                 probe_plan.append(("flat_inv (PSM 6)", candidates["flat_inv"], 6))
         if "adaptive" in candidates:
             probe_plan.append(("adaptive_threshold (PSM 6)", candidates["adaptive"], 6))
-        if best_res["long_alpha_count"] < 8 and primary_img is not None:
-            probe_plan.append(("deskewed_clahe (PSM 3)", primary_img, 3))
+        if best_res["long_alpha_count"] < 8 and best_img is not None:
+            base_name = best_res["selected_variant"].split(" ")[0]
+            probe_plan.append((f"{base_name} (PSM 4)", best_img, 4))
 
         valid_probes = [(label, img_cand, psm) for label, img_cand, psm in probe_plan if img_cand is not None]
         if valid_probes:
             with ThreadPoolExecutor(max_workers=3) as pool:
                 futures = [
-                    (label, pool.submit(self._run_tesseract_pass, img_cand, psm))
+                    (label, img_cand, pool.submit(self._run_tesseract_pass, img_cand, psm))
                     for label, img_cand, psm in valid_probes
                 ]
-                for label, fut in futures:
+                for label, img_cand, fut in futures:
                     cand_res = fut.result()
                     cand_res["selected_variant"] = label
                     if cand_res["pass_score"] > best_res["pass_score"] + 0.015:
                         best_res = cand_res
+                        best_img = img_cand
 
         return self._attach_formula_evidence(best_res, best_img)
 
