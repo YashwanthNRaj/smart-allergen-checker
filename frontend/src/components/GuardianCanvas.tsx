@@ -1293,7 +1293,7 @@ function SnackScannerAssembly({
 
         {/* 5. Left Crisp Corner-Bracket Wireframe HUD Reticle (desktop/tablet only) */}
         {!isCompact && (
-        <Html position={[-1.36, 0.12, 0.08]} center zIndexRange={[5, 12]} style={{ pointerEvents: 'none' }}>
+        <Html position={[-1.24, 0.56, 0.08]} center zIndexRange={[5, 12]} style={{ pointerEvents: 'none' }}>
           <div
             ref={leftHudRef}
             style={{
