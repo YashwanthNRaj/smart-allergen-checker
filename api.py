@@ -9,6 +9,7 @@ import base64
 from datetime import datetime
 import io
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -88,6 +89,43 @@ def _encode_history_thumbnail(img: np.ndarray, max_width: int = 720) -> str:
     if not ok:
         return ""
     return "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode("ascii")
+
+
+_FOOD_HEADER_RE = re.compile(
+    r"\b(?:ingredients?|nutrition(?:al)?\s*(?:facts?|information|value)|serving\s*size|"
+    r"calories|energy|carbohydrate|protein|dietary\s*fib(?:er|re)|saturated\s*fat|trans\s*fat|"
+    r"fssai|best\s*before|use\s*by|net\s*(?:wt|weight)|allergy\s*advice|may\s*contain|"
+    r"contains\s*:|free\s*from|gluten[\s-]*free|dairy[\s-]*free)\b",
+    re.IGNORECASE,
+)
+
+_FOOD_INGREDIENT_RE = re.compile(
+    r"\b(?:sugar|salt|water|flour|maida|wheat|oil|palm|butter|ghee|milk|whey|casein|caseinate|"
+    r"lactose|soy|soya|lecithin|peanut|arachis|moongphali|almond|cashew|kaju|hazelnut|walnut|"
+    r"pistachio|pecan|egg|ovalbumin|albumin|fish|shrimp|prawn|crustacean|sesame|tahini|mustard|"
+    r"barley|oat|oats|rice|corn|maize|buckwheat|coconut|cocoa|chocolate|mango|apple|banana|"
+    r"starch|syrup|glucose|fructose|maltose|dextrose|maltodextrin|yeast|vinegar|citric\s*acid|"
+    r"sodium|potassium|calcium|emulsifier|preservative|stabilizer|thickener|sweetener|"
+    r"spices|spice|masala|turmeric|chili|chilli|pepper|garlic|onion|ginger|vanilla|extract|"
+    r"powder|flavour|flavor|vitamin|taurine|caffeine|erythritol|sucralose|ins\s*\d{3}|e\d{3})\b",
+    re.IGNORECASE,
+)
+
+
+def _is_food_label_text(extracted_text: str, analysis: Dict[str, Any]) -> bool:
+    """Return True if OCR text or matches indicate a food label / ingredient list."""
+    if (
+        analysis.get("matched_categories")
+        or analysis.get("precautionary_categories")
+        or analysis.get("detected_formulas")
+        or analysis.get("contradictions")
+    ):
+        return True
+    text = extracted_text or ""
+    if _FOOD_HEADER_RE.search(text):
+        return True
+    distinct_food_terms = {m.group(0).lower() for m in _FOOD_INGREDIENT_RE.finditer(text)}
+    return len(distinct_food_terms) >= 2
 
 
 def _decode_uploaded_image(raw_bytes: bytes) -> Any:
@@ -240,6 +278,14 @@ async def scan_label(request: Request) -> JSONResponse:
         ocr_uncertain=ocr_uncertain,
         uncertain_reasons=uncertain_reasons
     )
+
+    if upload_file is not None and not _is_food_label_text(ocr_res["full_text"], analysis):
+        return JSONResponse(
+            {
+                "error": "This image does not appear to be a food label or ingredient list. Please upload a clear photo of food packaging ingredients."
+            },
+            status_code=400,
+        )
 
     date_res = (
         ExpiryDetector.detect_dates(ocr_res["full_text"])
