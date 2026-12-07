@@ -1474,6 +1474,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                         return (
                           <div
                             key={`m-${idx}`}
+                            onClick={() => focusAllergen(m)}
                             onMouseEnter={() => focusAllergen(m)}
                             onMouseLeave={clearAllergenFocus}
                             className={`relative py-2.5 pl-3 pr-1.5 rounded flex items-center justify-between gap-2 cursor-pointer transition-colors ${
@@ -1500,18 +1501,37 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                             ? shortCategoryName(p.category_name, p.category_key || '')
                             : 'Facility'
                         const primaryTerm = Array.isArray(p.matched_terms) && p.matched_terms[0] ? p.matched_terms[0] : null
+                        const resolvedPrecKey =
+                          p.category_key ||
+                          ALL_ALLERGENS.find((a) =>
+                            cats.some((c) => {
+                              const normC = c.toLowerCase().replace(/[^a-z]/g, '')
+                              const normL = a.label.toLowerCase().replace(/[^a-z]/g, '')
+                              const normK = a.key.toLowerCase().replace(/[^a-z]/g, '')
+                              return normC.includes(normL) || normL.includes(normC) || normC.includes(normK) || normK.includes(normC)
+                            })
+                          )?.key ||
+                          null
+                        const focusPrecautionary = () => {
+                          if (primaryTerm) setHoveredTerm(primaryTerm)
+                          if (resolvedPrecKey) setHighlightedAllergenKey(resolvedPrecKey)
+                        }
+                        const isPrecActive = Boolean(
+                          (resolvedPrecKey && highlightedAllergenKey === resolvedPrecKey) ||
+                            (primaryTerm && hoveredTerm === primaryTerm)
+                        )
                         return (
                           <div
                             key={`p-${idx}`}
-                            onMouseEnter={() => {
-                              if (primaryTerm) {
-                                setHoveredTerm(primaryTerm)
-                                setHighlightedAllergenKey(p.category_key || null)
-                              }
-                            }}
+                            onClick={focusPrecautionary}
+                            onMouseEnter={focusPrecautionary}
                             onMouseLeave={clearAllergenFocus}
-                            className={`py-2 px-1.5 rounded flex items-center justify-between gap-2 text-xs ${
-                              p.affects_profile ? 'bg-amber-500/[0.06]' : ''
+                            className={`py-2 px-1.5 rounded flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors ${
+                              isPrecActive
+                                ? 'bg-amber-500/20 ring-1 ring-amber-400/40'
+                                : p.affects_profile
+                                  ? 'bg-amber-500/[0.06] hover:bg-amber-500/10'
+                                  : 'hover:bg-white/[0.03]'
                             }`}
                           >
                             <span className="text-amber-200/90 truncate">{p.phrase || p.category_name}</span>
