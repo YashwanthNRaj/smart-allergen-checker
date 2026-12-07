@@ -221,15 +221,21 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
               />
               <circle cx="16" cy="16" r="2" fill="#FFFFFF" />
             </svg>
-            <span className="sm:hidden font-display text-xs font-medium tracking-[0.22em] text-white">
-              SafeEATS
+            <span className="sm:hidden text-[15px] tracking-[0.02em] select-none">
+              <span className="font-['Outfit'] font-medium text-zinc-100">Safe</span>
+              <span className="font-['Syne'] font-extrabold bg-gradient-to-r from-emerald-300 via-teal-200 to-white bg-clip-text text-transparent">
+                EATS
+              </span>
             </span>
           </div>
 
           <div
-            className="hidden sm:block font-display text-center text-[0.92rem] font-medium tracking-[0.35em] text-white pl-[0.35em]"
+            className="hidden sm:flex items-baseline justify-center text-[1.25rem] tracking-[0.04em] select-none drop-shadow-[0_2px_14px_rgba(52,211,153,0.22)]"
           >
-            S a f e E A T S
+            <span className="font-['Outfit'] font-medium text-zinc-100">Safe</span>
+            <span className="font-['Syne'] font-extrabold bg-gradient-to-r from-emerald-300 via-teal-200 to-white bg-clip-text text-transparent">
+              EATS
+            </span>
           </div>
 
           <div className="flex justify-end items-center gap-1.5 sm:gap-2.5 shrink-0">

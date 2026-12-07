@@ -904,8 +904,11 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
             />
             <circle cx="16" cy="16" r="2" fill="#F4F4F5" />
           </svg>
-          <span className="font-display text-xs sm:text-sm font-medium tracking-[0.15em] sm:tracking-[0.22em] text-white group-hover:text-zinc-300 transition-colors">
-            SafeEATS
+          <span className="text-sm sm:text-[17px] tracking-[0.03em] select-none flex items-baseline">
+            <span className="font-['Outfit'] font-medium text-zinc-100 group-hover:text-white transition-colors">Safe</span>
+            <span className="font-['Syne'] font-extrabold bg-gradient-to-r from-emerald-300 via-teal-200 to-white bg-clip-text text-transparent">
+              EATS
+            </span>
           </span>
         </button>
 
