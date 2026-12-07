@@ -256,7 +256,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
         >
           <h1
             ref={leftLabelRef}
-            className="font-display m-0 text-[1.45rem] sm:text-[clamp(1.9rem,3.6vw,3.9rem)] font-light tracking-[0.2em] sm:tracking-[0.22em] text-white leading-none sm:justify-self-end sm:text-right"
+            className="font-display m-0 text-[1.45rem] sm:text-[clamp(1.9rem,3.6vw,3.9rem)] font-light tracking-[0.2em] sm:tracking-[0.22em] text-white leading-none sm:justify-self-center sm:text-center"
             style={{ willChange: 'transform, opacity' }}
           >
             ALLERGEN
@@ -266,7 +266,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
 
           <h1
             ref={rightLabelRef}
-            className="font-display m-0 text-[1.45rem] sm:text-[clamp(1.9rem,3.6vw,3.9rem)] font-light tracking-[0.2em] sm:tracking-[0.22em] text-white leading-none pl-[0.2em] sm:pl-0 sm:justify-self-start sm:text-left"
+            className="font-display m-0 text-[1.45rem] sm:text-[clamp(1.9rem,3.6vw,3.9rem)] font-light tracking-[0.2em] sm:tracking-[0.22em] text-white leading-none pl-[0.2em] sm:pl-[0.22em] sm:justify-self-center sm:text-center"
             style={{ willChange: 'transform, opacity' }}
           >
             CHECK
