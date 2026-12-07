@@ -368,14 +368,14 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
 
   const runScan = useCallback(
     async (file: File) => {
-      const isValidImg = file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|tiff?)$/i.test(file.name)
+      const isValidImg = file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|tiff?|heic|heif)$/i.test(file.name)
       setScanResult(null)
       setManualText('')
       setEditingOcr(false)
       setHoveredTerm(null)
       setHighlightedAllergenKey(null)
       if (!isValidImg) {
-        setScanError('Unsupported file format. Please upload a PNG, JPG, or WEBP food label image.')
+        setScanError('Unsupported file format. Please upload a PNG, JPG, WEBP, or HEIC food label image.')
         return
       }
       setScanning(true)
@@ -462,9 +462,9 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
 
   const runBarcodeImageScan = useCallback(
     async (file: File) => {
-      const isValidImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|tiff?)$/i.test(file.name)
+      const isValidImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|tiff?|heic|heif)$/i.test(file.name)
       if (!isValidImage) {
-        setScanError('Barcode reading needs an image file: PNG, JPG, WEBP, BMP, or TIFF.')
+        setScanError('Barcode reading needs an image file: PNG, JPG, WEBP, HEIC, BMP, or TIFF.')
         return
       }
       setBarcodeBusy(true)
@@ -1076,7 +1076,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*"
+        accept="image/*,.heic,.heif"
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0]
@@ -1090,7 +1090,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
       <input
         ref={barcodeFileInputRef}
         type="file"
-        accept="image/*"
+        accept="image/*,.heic,.heif"
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0]
@@ -1501,7 +1501,7 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
                             Drop a label image or select a file
                           </div>
                           <p className="text-xs text-zinc-500 max-w-md">
-                            Supports PNG, JPG, and WEBP photos · Press <span className="text-zinc-300 font-mono-code">⌘V / Ctrl+V</span> to paste a screenshot · Or paste ingredient text directly
+                            Supports PNG, JPG, WEBP, and iPhone HEIC photos · Press <span className="text-zinc-300 font-mono-code">⌘V / Ctrl+V</span> to paste a screenshot · Or paste ingredient text directly
                           </p>
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">

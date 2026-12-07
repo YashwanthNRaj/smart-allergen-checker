@@ -16,7 +16,8 @@ from typing import Any, Dict, List, Optional
 
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
 from starlette.applications import Starlette
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
@@ -43,6 +44,10 @@ ocr_engine = OCREngine()
 ml_classifier = ClassicalAllergenMLClassifier()
 matcher = AllergenMatcher(taxonomy_data=db.get_taxonomy())
 _benchmark_cache: Optional[Dict[str, Any]] = None
+
+# Register HEIF/HEIC support with Pillow once at startup. iPhones commonly save
+# label photos in this format, but OpenCV cannot decode it directly.
+register_heif_opener()
 
 SAMPLES_DIR = PROJECT_ROOT / "data" / "sample_labels"
 BARCODES_DIR = PROJECT_ROOT / "data" / "sample_barcodes"
@@ -147,7 +152,7 @@ def _decode_uploaded_image(raw_bytes: bytes) -> Any:
     if not raw_bytes:
         return None
     try:
-        pil_img = Image.open(io.BytesIO(raw_bytes))
+        pil_img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw_bytes))).convert("RGB")
         return LabelPreprocessor.pil_to_cv(pil_img)
     except Exception:
         arr = np.frombuffer(raw_bytes, dtype=np.uint8)
@@ -162,8 +167,9 @@ def _load_cv_from_form(form: Any, default_sample: str = "1_choco_biscuit_dairy_s
 
     if upload_file is not None and hasattr(upload_file, "read"):
         raw_bytes = upload_file.file.read()
-        pil_img = Image.open(io.BytesIO(raw_bytes))
-        raw_cv = LabelPreprocessor.pil_to_cv(pil_img)
+        raw_cv = _decode_uploaded_image(raw_bytes)
+        if raw_cv is None:
+            return None, "", ""
         name = getattr(upload_file, "filename", "Uploaded Label") or "Uploaded Label"
         return raw_cv, name, "Image Upload"
 
@@ -252,7 +258,7 @@ async def scan_label(request: Request) -> JSONResponse:
         raw_cv = _decode_uploaded_image(raw_bytes)
         if raw_cv is None:
             return JSONResponse(
-                {"error": "Unsupported or unreadable image format. Please upload a PNG, JPG, or WEBP image."},
+                {"error": "Unsupported or unreadable image format. Please upload a PNG, JPG, WEBP, or HEIC image."},
                 status_code=400,
             )
         product_name = getattr(upload_file, "filename", "Uploaded Label") or "Uploaded Label"
@@ -696,7 +702,7 @@ async def decode_barcode_image(request: Request) -> JSONResponse:
         bgr = _decode_uploaded_image(raw_bytes)
         if bgr is None:
             return JSONResponse(
-                {"error": "Unsupported or unreadable barcode image format. Please upload a PNG, JPG, or WEBP image."},
+                {"error": "Unsupported or unreadable barcode image format. Please upload a PNG, JPG, WEBP, or HEIC image."},
                 status_code=400,
             )
     elif sample_bc:
