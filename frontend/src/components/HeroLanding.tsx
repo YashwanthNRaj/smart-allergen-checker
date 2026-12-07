@@ -256,18 +256,18 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
         >
           <h1
             ref={leftLabelRef}
-            className="font-display m-0 text-[1.65rem] sm:text-[clamp(2.5rem,5vw,5rem)] font-light tracking-[0.24em] sm:tracking-[0.26em] text-white leading-none"
+            className="font-display m-0 text-[1.45rem] sm:text-[clamp(2.1rem,4.2vw,4.4rem)] font-light tracking-[0.2em] sm:tracking-[0.22em] text-white leading-none"
             style={{ willChange: 'transform, opacity' }}
           >
-            LABEL
+            ALLERGEN
           </h1>
 
           <h1
             ref={rightLabelRef}
-            className="font-display m-0 text-[1.65rem] sm:text-[clamp(2.5rem,5vw,5rem)] font-light tracking-[0.24em] sm:tracking-[0.26em] text-white leading-none pl-[0.24em] sm:pl-[0.26em]"
+            className="font-display m-0 text-[1.45rem] sm:text-[clamp(2.1rem,4.2vw,4.4rem)] font-light tracking-[0.2em] sm:tracking-[0.22em] text-white leading-none pl-[0.2em] sm:pl-[0.22em]"
             style={{ willChange: 'transform, opacity' }}
           >
-            SHIELD
+            CHECK
           </h1>
         </div>
 
