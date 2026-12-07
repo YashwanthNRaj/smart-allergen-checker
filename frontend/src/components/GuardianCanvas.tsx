@@ -895,7 +895,7 @@ function SnackScannerAssembly({
     dragState.current.smoothedScroll = THREE.MathUtils.lerp(
       dragState.current.smoothedScroll,
       scrollProgressRef.current,
-      1 - Math.exp(-16.0 * dt)
+      1 - Math.exp(-10.0 * dt)
     )
     const sp = dragState.current.smoothedScroll
     const hudOpacity = 1 - THREE.MathUtils.smoothstep(sp, 0.02, 0.14)
@@ -1382,7 +1382,7 @@ export const GuardianCanvas: React.FC<{
         shadows
         frameloop={paused ? 'never' : 'always'}
         style={{ width: '100%', height: '100%', display: 'block' }}
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 0.02, 5.15], fov: 40, near: 0.05 }}
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.14 }}
       >

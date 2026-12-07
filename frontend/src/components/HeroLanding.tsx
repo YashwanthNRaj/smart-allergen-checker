@@ -19,6 +19,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
   const scrollProgressRef = useRef(0)
   const scrollFrameRef = useRef<number | null>(null)
   const autoScrollAnimRef = useRef<number | null>(null)
+  const isAutoAdvancingRef = useRef(false)
   const triggeredRef = useRef(false)
 
   const headerRef = useRef<HTMLElement>(null)
@@ -64,12 +65,13 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
   useEffect(() => {
     window.scrollTo(0, 0)
     triggeredRef.current = false
+    isAutoAdvancingRef.current = false
     scrollProgressRef.current = 0
     applyScrollVisuals(0)
 
     const updateScrollProgress = () => {
       scrollFrameRef.current = null
-      if (triggeredRef.current) return
+      if (triggeredRef.current || isAutoAdvancingRef.current) return
       const el = scrollTrackRef.current
       if (!el) return
       const maxScroll = Math.max(1, el.offsetHeight - window.innerHeight)
@@ -104,25 +106,22 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
   }, [applyScrollVisuals, onLaunchScanner])
 
   const advanceToWorkspace = () => {
-    const el = scrollTrackRef.current
-    if (!el || triggeredRef.current) return
-    const targetTop = Math.max(0, el.offsetHeight - window.innerHeight)
+    if (triggeredRef.current || isAutoAdvancingRef.current) return
     if (reduceMotion) {
-      window.scrollTo({ top: targetTop, behavior: 'auto' })
+      triggeredRef.current = true
+      onLaunchScanner()
       return
     }
     if (autoScrollAnimRef.current !== null) {
       cancelAnimationFrame(autoScrollAnimRef.current)
       autoScrollAnimRef.current = null
     }
-    const startTop = window.scrollY
-    const distance = targetTop - startTop
-    if (distance <= 0) return
-
-    const durationMs = 2200
+    isAutoAdvancingRef.current = true
+    const startP = scrollProgressRef.current
+    const durationMs = 2800
     const startTime = performance.now()
-    const easeInOutCubic = (t: number) =>
-      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+    const easeInOutQuart = (t: number) =>
+      t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2
 
     const step = (now: number) => {
       if (triggeredRef.current) {
@@ -131,11 +130,16 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
       }
       const elapsed = now - startTime
       const t = Math.min(1, elapsed / durationMs)
-      window.scrollTo(0, startTop + distance * easeInOutCubic(t))
+      const p = startP + (1 - startP) * easeInOutQuart(t)
+      scrollProgressRef.current = p
+      applyScrollVisuals(p)
+
       if (t < 1) {
         autoScrollAnimRef.current = requestAnimationFrame(step)
       } else {
         autoScrollAnimRef.current = null
+        triggeredRef.current = true
+        onLaunchScanner()
       }
     }
     autoScrollAnimRef.current = requestAnimationFrame(step)
