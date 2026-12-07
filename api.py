@@ -216,8 +216,10 @@ async def scan_label(request: Request) -> JSONResponse:
         return JSONResponse({"error": "Provide an uploaded image file or sample_filename."}, status_code=400)
 
     canonical_bgr, candidates, quality_stats = await asyncio.to_thread(LabelPreprocessor.prepare_ocr_bundle, raw_cv)
-    ocr_res = await asyncio.to_thread(ocr_engine.extract_best, candidates, quality_stats)
-    raw_gray_ocr = await asyncio.to_thread(ocr_engine.extract_data, candidates["raw_gray"])
+    ocr_res, raw_gray_ocr = await asyncio.gather(
+        asyncio.to_thread(ocr_engine.extract_best, candidates, quality_stats),
+        asyncio.to_thread(ocr_engine.extract_data, candidates["raw_gray"]),
+    )
 
     # Formulae contain digits/subscripts that depress ordinary word confidence.
     # Use the formula-aware safety metric when available, while preserving the

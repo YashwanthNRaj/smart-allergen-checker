@@ -3,6 +3,7 @@ Multi-Pass Confidence-Weighted Tesseract OCR Engine & Evidence Visualizer
 Seshadripuram Institute of Technology, Mysuru - AIML Miniproject (BCS586)
 """
 
+from concurrent.futures import ThreadPoolExecutor
 import re
 import cv2
 import numpy as np
@@ -316,33 +317,35 @@ class OCREngine:
         best_res["selected_variant"] = "deskewed_clahe (PSM 6)"
         best_img = primary_img
 
-        # Compare clean deskewed grayscale (avoids CLAHE artifacts on clean/moderately lit shots)
+        # Compare clean deskewed grayscale & illumination-flattened pass in parallel
+        initial_jobs = []
         raw_deskewed_img = candidates.get("deskewed_raw")
         if raw_deskewed_img is not None:
-            raw_res = self._run_tesseract_pass(raw_deskewed_img, psm=6)
-            raw_res["selected_variant"] = "deskewed_raw (PSM 6)"
-            if raw_res["pass_score"] > best_res["pass_score"] + 0.005 or (
-                not raw_res["is_uncertain"] and raw_res["alpha_word_count"] >= best_res["alpha_word_count"] + 6
-            ):
-                best_res = raw_res
-                best_img = raw_deskewed_img
-
-        # Always compare illumination-flattened pass for curved bags, glare bands, & shadow folds
+            initial_jobs.append(("deskewed_raw (PSM 6)", raw_deskewed_img))
         flat_img = candidates.get("flat_norm")
         if flat_img is not None:
-            flat_res = self._run_tesseract_pass(flat_img, psm=6)
-            flat_res["selected_variant"] = "flat_norm (PSM 6)"
-            if flat_res["pass_score"] > best_res["pass_score"] + 0.005 or (
-                not flat_res["is_uncertain"] and flat_res["alpha_word_count"] >= best_res["alpha_word_count"] + 6
-            ):
-                best_res = flat_res
-                best_img = flat_img
+            initial_jobs.append(("flat_norm (PSM 6)", flat_img))
+
+        if initial_jobs:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures = [
+                    (label, img, pool.submit(self._run_tesseract_pass, img, 6))
+                    for label, img in initial_jobs
+                ]
+                for label, img, fut in futures:
+                    cand_res = fut.result()
+                    cand_res["selected_variant"] = label
+                    if cand_res["pass_score"] > best_res["pass_score"] + 0.005 or (
+                        not cand_res["is_uncertain"] and cand_res["alpha_word_count"] >= best_res["alpha_word_count"] + 6
+                    ):
+                        best_res = cand_res
+                        best_img = img
 
         # Fast path: crisp high-confidence light-background label
         if (
             not best_res["is_uncertain"]
-            and best_res["avg_confidence"] >= 88.0
-            and best_res["long_alpha_count"] >= 14
+            and best_res["avg_confidence"] >= 84.0
+            and best_res["long_alpha_count"] >= 12
         ):
             return self._attach_formula_evidence(best_res, best_img)
 
@@ -363,13 +366,18 @@ class OCREngine:
         if best_res["long_alpha_count"] < 8 and primary_img is not None:
             probe_plan.append(("deskewed_clahe (PSM 3)", primary_img, 3))
 
-        for label, img_cand, psm in probe_plan:
-            if img_cand is None:
-                continue
-            cand_res = self._run_tesseract_pass(img_cand, psm=psm)
-            cand_res["selected_variant"] = label
-            if cand_res["pass_score"] > best_res["pass_score"] + 0.015:
-                best_res = cand_res
+        valid_probes = [(label, img_cand, psm) for label, img_cand, psm in probe_plan if img_cand is not None]
+        if valid_probes:
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                futures = [
+                    (label, pool.submit(self._run_tesseract_pass, img_cand, psm))
+                    for label, img_cand, psm in valid_probes
+                ]
+                for label, fut in futures:
+                    cand_res = fut.result()
+                    cand_res["selected_variant"] = label
+                    if cand_res["pass_score"] > best_res["pass_score"] + 0.015:
+                        best_res = cand_res
 
         return self._attach_formula_evidence(best_res, best_img)
 
