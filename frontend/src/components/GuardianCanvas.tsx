@@ -581,7 +581,8 @@ function SnackScannerAssembly({
   pointerRef: React.MutableRefObject<PointerState>
   scrollProgressRef: React.MutableRefObject<number>
 }) {
-  const { camera } = useThree()
+  const { camera, size } = useThree()
+  const isCompact = size.width < 640
   const rootRef = useRef<THREE.Group>(null)
   const pouchGroupRef = useRef<THREE.Group>(null)
   const canGroupRef = useRef<THREE.Group>(null)
@@ -932,8 +933,14 @@ function SnackScannerAssembly({
       const targetX = -pointerRef.current.y * 0.2 * cursorScale + dragState.current.targetPitch * cursorScale
       rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, targetY, smooth)
       rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, targetX, smooth)
-      const s = THREE.MathUtils.lerp(rootRef.current.scale.x, zoomScale + alignP * 0.1, smooth)
+      const responsiveScale = isCompact ? zoomScale * 0.62 : zoomScale
+      const s = THREE.MathUtils.lerp(rootRef.current.scale.x, responsiveScale + alignP * 0.1, smooth)
       rootRef.current.scale.setScalar(s)
+      rootRef.current.position.y = THREE.MathUtils.lerp(
+        rootRef.current.position.y,
+        isCompact ? 0.16 * (1 - alignP) : 0,
+        smooth
+      )
     }
 
     if (pouchGroupRef.current) {
@@ -1277,7 +1284,8 @@ function SnackScannerAssembly({
           />
         </points>
 
-        {/* 5. Left Crisp Corner-Bracket Wireframe HUD Reticle */}
+        {/* 5. Left Crisp Corner-Bracket Wireframe HUD Reticle (desktop/tablet only) */}
+        {!isCompact && (
         <Html position={[-1.36, 0.12, 0.08]} center zIndexRange={[5, 12]} style={{ pointerEvents: 'none' }}>
           <div
             ref={leftHudRef}
@@ -1308,8 +1316,10 @@ function SnackScannerAssembly({
             <div style={{ opacity: 0.82 }}>{ingredientsDisplay}</div>
           </div>
         </Html>
+        )}
 
-        {/* 6. Right Frosted HUD Status Badge */}
+        {/* 6. Right Frosted HUD Status Badge (desktop/tablet only) */}
+        {!isCompact && (
         <Html position={[0.82, -0.34, 0.52]} center zIndexRange={[5, 12]} style={{ pointerEvents: 'none' }}>
           <div ref={rightHudRef} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <div
@@ -1334,6 +1344,7 @@ function SnackScannerAssembly({
             <span style={{ width: 4, height: 4, background: '#ffffff', borderRadius: '1px', opacity: 0.85 }} />
           </div>
         </Html>
+        )}
       </group>
     </Float>
   )

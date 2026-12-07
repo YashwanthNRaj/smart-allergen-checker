@@ -213,7 +213,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
 
         {/* Split Display Typography Flanking the 3D Scene */}
         <div
-          className="absolute inset-0 z-10 pointer-events-none flex flex-col sm:flex-row items-center justify-between px-5 pt-20 pb-40 sm:py-0 sm:px-[clamp(24px,6vw,96px)]"
+          className="absolute inset-0 z-10 pointer-events-none flex flex-col sm:flex-row items-center justify-between px-5 pt-[76px] pb-[210px] sm:py-0 sm:px-[clamp(24px,6vw,96px)]"
         >
           <h1
             ref={leftLabelRef}
@@ -235,16 +235,15 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
         {/* Bottom-centre action: follows native scroll rather than forcing a scripted sequence. */}
         <div
           ref={ctaWrapRef}
+          className="bottom-5 sm:bottom-[clamp(30px,5.5vh,56px)] gap-2 sm:gap-3"
           style={{
             position: 'absolute',
-            bottom: 'clamp(30px, 5.5vh, 56px)',
             left: '50%',
             transform: 'translate3d(-50%, 0, 0)',
             zIndex: 20,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: '12px',
             textAlign: 'center',
             width: '100%',
             maxWidth: '520px',
