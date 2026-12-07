@@ -417,6 +417,7 @@ class OCREngine:
                         tok == target
                         or target in sub_tokens[idx]
                         or (len(target) >= 5 and target in tok)
+                        or (len(target) >= 4 and tok.endswith(target))
                     ):
                         flagged_indices.add(idx)
             else:
