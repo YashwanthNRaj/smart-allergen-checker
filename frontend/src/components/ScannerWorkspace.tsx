@@ -342,15 +342,17 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
   const runScan = useCallback(
     async (file: File) => {
       const isValidImg = file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|tiff?)$/i.test(file.name)
+      setScanResult(null)
+      setManualText('')
+      setEditingOcr(false)
+      setHoveredTerm(null)
+      setHighlightedAllergenKey(null)
       if (!isValidImg) {
         setScanError('Unsupported file format. Please upload a PNG, JPG, or WEBP food label image.')
         return
       }
       setScanning(true)
-      setEditingOcr(false)
       setScanError(null)
-      setHoveredTerm(null)
-      setHighlightedAllergenKey(null)
       try {
         const fd = new FormData()
         fd.append('allergens', JSON.stringify(selectedAllergens))
@@ -936,7 +938,16 @@ export const ScannerWorkspace: React.FC<ScannerWorkspaceProps> = ({ initialView,
 
         {/* Right: Crisp White 'New Scan' Button */}
         <button
-          onClick={() => fileInputRef.current?.click()}
+          onClick={() => {
+            setTopNav('scanner')
+            setScanResult(null)
+            setManualText('')
+            setScanError(null)
+            setEditingOcr(false)
+            setHoveredTerm(null)
+            setHighlightedAllergenKey(null)
+            fileInputRef.current?.click()
+          }}
           className="px-2.5 sm:px-4 py-1.5 rounded-md bg-[#F4F4F5] text-[#09090B] text-[11px] sm:text-xs font-semibold hover:bg-white transition-colors shrink-0 whitespace-nowrap"
         >
           New Scan
