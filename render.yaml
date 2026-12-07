@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: smart-allergen-checker
+    runtime: docker
+    branch: main
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
