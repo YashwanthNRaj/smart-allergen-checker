@@ -252,19 +252,21 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
 
         {/* Split Display Typography Flanking the 3D Scene */}
         <div
-          className="absolute inset-0 z-10 pointer-events-none flex flex-col sm:flex-row items-center justify-between px-5 pt-[76px] pb-[145px] sm:py-0 sm:px-[clamp(24px,6vw,96px)]"
+          className="absolute inset-0 z-10 pointer-events-none flex flex-col items-center justify-between px-5 pt-[76px] pb-[145px] sm:grid sm:grid-cols-[1fr_minmax(380px,36vw)_1fr] sm:items-center sm:py-0 sm:px-[clamp(24px,4vw,64px)]"
         >
           <h1
             ref={leftLabelRef}
-            className="font-display m-0 text-[1.45rem] sm:text-[clamp(2.1rem,4.2vw,4.4rem)] font-light tracking-[0.2em] sm:tracking-[0.22em] text-white leading-none"
+            className="font-display m-0 text-[1.45rem] sm:text-[clamp(1.9rem,3.6vw,3.9rem)] font-light tracking-[0.2em] sm:tracking-[0.22em] text-white leading-none sm:justify-self-end sm:text-right"
             style={{ willChange: 'transform, opacity' }}
           >
             ALLERGEN
           </h1>
 
+          <div className="hidden sm:block" />
+
           <h1
             ref={rightLabelRef}
-            className="font-display m-0 text-[1.45rem] sm:text-[clamp(2.1rem,4.2vw,4.4rem)] font-light tracking-[0.2em] sm:tracking-[0.22em] text-white leading-none pl-[0.2em] sm:pl-[0.22em]"
+            className="font-display m-0 text-[1.45rem] sm:text-[clamp(1.9rem,3.6vw,3.9rem)] font-light tracking-[0.2em] sm:tracking-[0.22em] text-white leading-none pl-[0.2em] sm:pl-0 sm:justify-self-start sm:text-left"
             style={{ willChange: 'transform, opacity' }}
           >
             CHECK
