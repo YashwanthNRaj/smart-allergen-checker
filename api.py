@@ -112,7 +112,17 @@ _FOOD_INGREDIENT_RE = re.compile(
 )
 
 
-def _is_food_label_text(extracted_text: str, analysis: Dict[str, Any]) -> bool:
+_FOOD_STEM_RE = re.compile(
+    r"(?:ingred|nutrit|serving|calori|energy|carbohydr|protein|saturat|trans\s*fat|"
+    r"cholester|dietary\s*fib|fssai|best\s*befor|net\s*wt|may\s*contain|allergy\s*advice|"
+    r"casein|whey|lactose|gluten|wheat|maida|soy|soya|peanut|almond|cashew|sesame|"
+    r"mustard|sugar|sodium|flour|palm\s*oil|vegetable\s*oil|cocoa|chocolate|wafer|"
+    r"biscuit|snack|kcal|emulsifier|preservative|maltodextrin|dextrose|ins\s*\d{3})",
+    re.IGNORECASE,
+)
+
+
+def _is_food_label_text(extracted_text: str, analysis: Dict[str, Any], avg_confidence: float = 100.0) -> bool:
     """Return True if OCR text or matches indicate a food label / ingredient list."""
     if (
         analysis.get("matched_categories")
@@ -125,7 +135,12 @@ def _is_food_label_text(extracted_text: str, analysis: Dict[str, Any]) -> bool:
     if _FOOD_HEADER_RE.search(text):
         return True
     distinct_food_terms = {m.group(0).lower() for m in _FOOD_INGREDIENT_RE.finditer(text)}
-    return len(distinct_food_terms) >= 2
+    if len(distinct_food_terms) >= 2:
+        return True
+    stem_hits = {m.group(0).lower() for m in _FOOD_STEM_RE.finditer(text)}
+    if len(stem_hits) >= 2 or (avg_confidence < 60.0 and len(stem_hits) >= 1):
+        return True
+    return False
 
 
 def _decode_uploaded_image(raw_bytes: bytes) -> Any:
@@ -279,7 +294,7 @@ async def scan_label(request: Request) -> JSONResponse:
         uncertain_reasons=uncertain_reasons
     )
 
-    if upload_file is not None and not _is_food_label_text(ocr_res["full_text"], analysis):
+    if upload_file is not None and not _is_food_label_text(ocr_res["full_text"], analysis, safety_confidence):
         return JSONResponse(
             {
                 "error": "This image does not appear to be a food label or ingredient list. Please upload a clear photo of food packaging ingredients."
