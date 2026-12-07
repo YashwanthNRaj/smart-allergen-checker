@@ -589,6 +589,7 @@ function SnackScannerAssembly({
   const canSpinRef = useRef<THREE.Group>(null)
   const canTabRef = useRef<THREE.Group>(null)
   const canScoreTabRef = useRef<THREE.Mesh>(null)
+  const canOverflowRef = useRef<THREE.Mesh>(null)
   const canFizzRef = useRef<THREE.Points>(null)
   const canDropsRef = useRef<Array<THREE.Mesh | null>>([])
   const peanutsGroupRef = useRef<THREE.Group>(null)
@@ -876,14 +877,14 @@ function SnackScannerAssembly({
 
   const canDropSeeds = useMemo(() => {
     const items: Array<{ vx: number; vy: number; vz: number; sc: number; delay: number }> = []
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 36; i++) {
       const spread = ((i * 53) % 100) / 100 - 0.5
       items.push({
-        vx: 0.14 + spread * 0.24,
-        vy: 0.34 + ((i * 31) % 100) / 100 * 0.42,
-        vz: 0.16 + ((i * 19) % 100) / 100 * 0.22,
-        sc: 0.016 + ((i * 13) % 10) * 0.0022,
-        delay: (i / 18) * 0.32,
+        vx: 0.12 + spread * 0.28,
+        vy: 0.26 + ((i * 31) % 100) / 100 * 0.45,
+        vz: 0.20 + ((i * 19) % 100) / 100 * 0.28,
+        sc: 0.024 + ((i * 13) % 10) * 0.0028,
+        delay: (i / 36) * 0.42,
       })
     }
     return items
@@ -1021,8 +1022,22 @@ function SnackScannerAssembly({
         canScoreTabRef.current.position.z = 0.11 - flapP * 0.02
       }
 
-      // 2) Carbonated fizz & liquid droplets spill out of the opened mouth
-      const spillP = THREE.MathUtils.smoothstep(sp, 0.08, 0.44)
+      // 2) Carbonated juice wells up, overflows the rim, and spills in a cascade
+      const spillP = THREE.MathUtils.smoothstep(sp, 0.05, 0.48)
+      if (canOverflowRef.current) {
+        const swell = Math.sin(Math.min(1, spillP) * Math.PI)
+        canOverflowRef.current.visible = swell > 0.02 && canScale > 0.05
+        canOverflowRef.current.scale.set(
+          0.65 + swell * 0.95,
+          0.45 + swell * 0.85,
+          0.75 + swell * 1.1
+        )
+        canOverflowRef.current.position.set(
+          0.02 * swell,
+          1.06 + swell * 0.028,
+          0.14 + swell * 0.045
+        )
+      }
       if (canFizzRef.current) {
         const posAttr = canFizzRef.current.geometry.attributes.position as THREE.BufferAttribute
         const arr = posAttr.array as Float32Array
@@ -1030,13 +1045,13 @@ function SnackScannerAssembly({
         canFizzRef.current.visible = active
         if (active) {
           const mat = canFizzRef.current.material as THREE.PointsMaterial
-          mat.opacity = Math.sin(Math.min(1, spillP) * Math.PI) * 0.85 * canScale
+          mat.opacity = Math.sin(Math.min(1, spillP) * Math.PI) * 0.95 * canScale
           for (let i = 0; i < canFizzSeeds.count; i++) {
             const s = canFizzSeeds.seeds[i]
             const t = Math.max(0, (spillP - s.delay) / (1 - s.delay))
-            const loopT = t * 1.35
+            const loopT = t * 1.5
             arr[i * 3] = s.vx * loopT
-            arr[i * 3 + 1] = s.vy * loopT - 0.65 * loopT * loopT
+            arr[i * 3 + 1] = s.vy * loopT - 0.72 * loopT * loopT
             arr[i * 3 + 2] = s.vz * loopT
           }
           posAttr.needsUpdate = true
@@ -1050,14 +1065,18 @@ function SnackScannerAssembly({
         const active = t > 0.01 && spillP < 0.98 && canScale > 0.05
         drop.visible = active
         if (active) {
-          const arcT = t * 1.45
+          const arcT = t * 1.65
           drop.position.set(
             d.vx * arcT,
-            1.06 + d.vy * arcT - 0.88 * arcT * arcT,
+            1.06 + d.vy * arcT - 0.95 * arcT * arcT,
             0.14 + d.vz * arcT
           )
-          const fadeScale = d.sc * Math.sin(Math.min(1, t) * Math.PI) * 1.15
-          drop.scale.setScalar(Math.max(0.001, fadeScale))
+          const fadeScale = d.sc * (0.65 + 0.55 * Math.sin(Math.min(1, t) * Math.PI))
+          drop.scale.set(
+            Math.max(0.001, fadeScale * 0.92),
+            Math.max(0.001, fadeScale * 1.35),
+            Math.max(0.001, fadeScale * 0.92)
+          )
         }
       })
 
@@ -1329,6 +1348,20 @@ function SnackScannerAssembly({
               </mesh>
             </group>
 
+            {/* Overflowing carbonated juice foam dome at the opened mouth */}
+            <mesh ref={canOverflowRef} position={[0, 1.06, 0.14]} visible={false}>
+              <sphereGeometry args={[0.075, 20, 16]} />
+              <meshStandardMaterial
+                color="#ecfeff"
+                emissive="#bae6fd"
+                emissiveIntensity={0.55}
+                roughness={0.12}
+                metalness={0.1}
+                transparent
+                opacity={0.92}
+              />
+            </mesh>
+
             {/* Carbonated Fizz Mist & Liquid Droplets Spilling from Opened Can */}
             <points ref={canFizzRef} position={[0, 1.06, 0.14]} visible={false}>
               <bufferGeometry>
@@ -1341,8 +1374,8 @@ function SnackScannerAssembly({
               </bufferGeometry>
               <pointsMaterial
                 map={sparkTex}
-                color="#e0f2fe"
-                size={0.058}
+                color="#f0f9ff"
+                size={0.085}
                 transparent
                 opacity={0}
                 blending={THREE.AdditiveBlending}
@@ -1406,28 +1439,6 @@ function SnackScannerAssembly({
             depthWrite={false}
           />
         </mesh>
-
-        {/* Sparse dust motes; they fade before the interior handoff. */}
-        <points ref={particlesRef}>
-          <bufferGeometry>
-            <bufferAttribute
-              attach="attributes-position"
-              count={particlePositions.length / 3}
-              array={particlePositions}
-              itemSize={3}
-            />
-          </bufferGeometry>
-          <pointsMaterial
-            map={sparkTex}
-            color="#d8dee9"
-            size={0.042}
-            transparent
-            opacity={0.48}
-            blending={THREE.AdditiveBlending}
-            depthWrite={false}
-            sizeAttenuation
-          />
-        </points>
 
         {/* 5. Left Crisp Corner-Bracket Wireframe HUD Reticle (desktop/tablet only) */}
         {!isCompact && (
