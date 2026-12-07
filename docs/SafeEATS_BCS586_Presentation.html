@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeEATS — BCS586 Phase 2 / Final Presentation (SIT Mysuru)</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --indigo: #1e3a8a;
+      --emerald: #0f766e;
+      --mint: #10b981;
+      --ink: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --card: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: #0b0f19;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 64px 16px;
+    }
+    .controls {
+      position: fixed;
+      bottom: 16px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 13px;
+      align-items: center;
+    }
+    .controls button {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .controls button.primary {
+      background: var(--emerald);
+      border-color: var(--mint);
+    }
+
+    .slide {
+      width: 1120px;
+      max-width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 28px;
+      padding: 36px 46px 32px 46px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+    }
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+      background: linear-gradient(90deg, var(--indigo), var(--emerald));
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      margin-bottom: 3px;
+    }
+    .slide-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0;
+      line-height: 1.2;
+    }
+    .slide-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      height: 100%;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .card h3 {
+      margin: 0 0 8px 0;
+      font-size: 15px;
+      color: var(--indigo);
+      border-left: 3.5px solid var(--emerald);
+      padding-left: 8px;
+    }
+    ul {
+      margin: 4px 0 0 18px;
+      padding: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    li { margin-bottom: 5px; }
+    p { margin: 0 0 8px 0; font-size: 13.5px; line-height: 1.55; }
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 8px;
+      margin-top: 10px;
+    }
+
+    /* Title Slide */
+    .title-slide {
+      background: linear-gradient(135deg, #0f172a 0%, #111827 60%, #064e3b 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 34px 48px;
+    }
+    .title-slide::before { display: none; }
+    .inst-header {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #e2e8f0;
+    }
+    .inst-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .dept-badge {
+      display: inline-block;
+      margin: 12px auto 6px auto;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .main-proj-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 10px 0 6px 0;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+    .brand-accent { color: #34d399; }
+    .team-table {
+      width: 68%;
+      margin: 14px auto;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .team-table th, .team-table td {
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 7px 12px;
+      text-align: left;
+    }
+    .team-table th {
+      background: rgba(255,255,255,0.08);
+      color: #6ee7b7;
+    }
+    .step-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .step-box {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .step-box strong {
+      display: block;
+      color: var(--indigo);
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+    .snap-box {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      min-height: 230px;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    table.data-table th {
+      background: #eef2ff;
+      color: var(--indigo);
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .controls { display: none !important; }
+      .slide {
+        width: 100vw;
+        height: 100vh;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <button onclick="scrollSlide(-1)">← Prev</button>
+    <span id="counter">12 Slides</span>
+    <button onclick="scrollSlide(1)">Next →</button>
+    <button class="primary" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide title-slide">
+    <div>
+      <div class="inst-header">SESHADRIPURAM INSTITUTE OF TECHNOLOGY, MYSURU</div>
+      <div class="inst-sub">(Approved by AICTE, New Delhi and Affiliated to VTU, Belagavi) · Kadakola Industrial Area, Mysuru – 571311</div>
+      <div class="dept-badge">DEPARTMENT OF ARTIFICIAL INTELLIGENCE &amp; MACHINE LEARNING · BCS586 (PHASE 2 / FINAL)</div>
+    </div>
+
+    <div>
+      <div style="font-size:13px; color:#cbd5e1; letter-spacing:0.12em; text-transform:uppercase;">Mini Project Presentation</div>
+      <h1 class="main-proj-title">
+        <span class="brand-accent">SafeEATS</span> — Smart Product Label &amp; Allergen Checker
+      </h1>
+      <div style="font-size:13.5px; color:#94a3b8;">
+        Local-First Computer Vision, Multi-Pass OCR &amp; Uncertainty-Aware Allergen Screening
+      </div>
+
+      <table class="team-table">
+        <thead>
+          <tr><th>Sl. No.</th><th>Student Name</th><th>USN</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Benaka Raj B</td><td><code>4PQ24AI004</code></td></tr>
+          <tr><td>2</td><td>Yashwanth N Raj</td><td><code>4PQ24AI031</code></td></tr>
+          <tr><td>3</td><td>Hayavadana S Hayagreev</td><td><code>4PQ24AI011</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#cbd5e1; border-top:1px solid rgba(255,255,255,0.14); padding-top:12px;">
+      <div><strong>Guide:</strong> Prof. Amitha S, Assistant Professor, Dept. of AI &amp; ML</div>
+      <div><strong>Academic Year:</strong> 2026 – 2027</div>
+      <div><strong>Live URL:</strong> smart-allergen-checker-production.up.railway.app</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: INTRODUCTION -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">Introduction</div>
+        <h2 class="slide-title">Project Recap: Problem Statement &amp; Objectives</h2>
+      </div>
+      <span class="slide-num">2 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Problem Statement</h3>
+          <ul>
+            <li><strong>Who is affected:</strong> Consumers with food allergies, parents, and caregivers checking packaged foods.</li>
+            <li><strong>Hidden Synonyms:</strong> Allergens appear under chemical, regional, or INS names (<em>sodium caseinate</em>, <em>ghee</em>, <em>ovalbumin</em>, <em>maida</em>, <em>kaju</em>, <em>INS 220</em>).</li>
+            <li><strong>Phase 1 Gap Identified:</strong> Naive OCR fails on blurry, tilted, shadowed, or dark wrappers, and falsely flags safe compounds (<em>cocoa butter</em>, <em>oat milk</em>) or silently guesses on unreadable labels.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Objectives of the Project</h3>
+          <ul>
+            <li><strong>Main Objective:</strong> Build a 100% local, explainable, uncertainty-aware food label &amp; allergen verification platform.</li>
+            <li><strong>Objective 1:</strong> Restore degraded/tilted/dark labels using adaptive OpenCV preprocessing &amp; multi-pass Tesseract OCR.</li>
+            <li><strong>Objective 2:</strong> Segment <code>Ingredients</code>, <code>Contains</code>, <code>May Contain</code>, and <code>Free-From</code> clauses across <strong>33 worldwide allergens</strong>.</li>
+            <li><strong>Objective 3:</strong> Enforce an <code>UNABLE_TO_VERIFY</code> safety gate, visual bounding-box evidence, SQLite audit logs, &amp; PDF reports.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>SafeEATS — Smart Product Label &amp; Allergen Checker</span><span>SIT Mysuru · Dept. of AI &amp; ML (BCS586)</span></div>
+  </section>
+
+  <!-- SLIDE 3: ALGORITHM / METHODOLOGY -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">Algorithm / Methodology</div>
+        <h2 class="slide-title">Explanation of the Chosen Algorithm &amp; Working Steps</h2>
+      </div>
+      <span class="slide-num">3 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="card">
+        <h3>Chosen Method: Adaptive CV + Multi-Pass OCR + Semantic Rule &amp; RapidFuzz Engine (+ TF-IDF ML Baseline)</h3>
+        <p>
+          <strong>Why chosen:</strong> Pure deep-learning black boxes lack token-level explainability and hallucinate on blurry wrappers. Combining deterministic OpenCV restoration, parallel multi-pass Tesseract OCR, semantic clause zoning, compound exclusion guards, and RapidFuzz typo recovery provides pixel-accurate evidence and a calibrated <code>UNABLE_TO_VERIFY</code> gate.
+        </p>
+        <p><strong>Input:</strong> Packaged food label image (or EAN-13 barcode) + user allergy profile &nbsp;|&nbsp; <strong>Expected Output:</strong> Verdict (<code>POTENTIAL_ALLERGEN_DETECTED</code> / <code>NO_MATCH</code> / <code>UNABLE_TO_VERIFY</code>), bounding-box overlay, expiry status, and PDF audit.</p>
+      </div>
+      <div class="step-row">
+        <div class="step-box"><strong>Step 1: Input &amp; Quality</strong>Normalize resolution (1200–1800px), Tenengrad/Laplacian blur &amp; P98–P02 contrast check.</div>
+        <div class="step-box"><strong>Step 2: Pre-processing</strong>Bilateral denoise, CLAHE, illumination flattening (<code>flat_norm</code>), deskew &amp; dark inversion.</div>
+        <div class="step-box"><strong>Step 3: OCR &amp; Zoning</strong>Parallel Tesseract passes (<code>OMP_THREAD_LIMIT=1</code>), hyphen repair &amp; 4-zone clause splitting.</div>
+        <div class="step-box"><strong>Step 4: Match &amp; Audit</strong>Compound guards, RapidFuzz repair, TF-IDF baseline, SQLite logging &amp; ReportLab PDF.</div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>SafeEATS — Smart Product Label &amp; Allergen Checker</span><span>SIT Mysuru · Dept. of AI &amp; ML (BCS586)</span></div>
+  </section>
+
+  <!-- SLIDE 4: TOOLS & TECHNOLOGIES -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">Algorithm / Methodology</div>
+        <h2 class="slide-title">Tools &amp; Technologies Used</h2>
+      </div>
+      <span class="slide-num">4 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card">
+          <h3>Languages &amp; Frameworks</h3>
+          <ul>
+            <li><strong>Languages:</strong> Python 3.11, TypeScript, SQL</li>
+            <li><strong>Backend:</strong> Starlette + Uvicorn (<code>asyncio.to_thread</code>), Streamlit</li>
+            <li><strong>Frontend:</strong> React 18, Tailwind CSS, Three.js / React Three Fiber, Framer Motion</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>CV, OCR &amp; NLP Libraries</h3>
+          <ul>
+            <li><strong>Computer Vision:</strong> OpenCV (<code>opencv-python-headless</code>), Pillow, NumPy</li>
+            <li><strong>OCR Engine:</strong> Tesseract OCR (<code>pytesseract</code>)</li>
+            <li><strong>NLP / Matching:</strong> RapidFuzz, TF-IDF + Logistic Regression baseline</li>
+            <li><strong>Reporting:</strong> ReportLab PDF, Open Food Facts API</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Storage &amp; DevOps</h3>
+          <ul>
+            <li><strong>Database:</strong> SQLite 3 (<code>allergen_checker.db</code>)</li>
+            <li><strong>Testing:</strong> Python <code>unittest</code> (14 tests) + 12-image benchmark</li>
+            <li><strong>Deployment:</strong> Multi-stage Docker + Railway Cloud</li>
+            <li><strong>Dev Tools:</strong> VS Code, Git, GitHub, Vite</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>SafeEATS — Smart Product Label &amp; Allergen Checker</span><span>SIT Mysuru · Dept. of AI &amp; ML (BCS586)</span></div>
+  </section>
+
+  <!-- SLIDE 5: SYSTEM ARCHITECTURE -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">System Design</div>
+        <h2 class="slide-title">System Architecture Diagram</h2>
+      </div>
+      <span class="slide-num">5 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="card" style="text-align:center;">
+        <svg viewBox="0 0 880 175" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#1e3a8a"/></marker></defs>
+          <rect x="10" y="25" width="175" height="120" rx="10" fill="#eef2ff" stroke="#1e3a8a" stroke-width="2"/>
+          <text x="97" y="55" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">Presentation Layer</text>
+          <text x="97" y="80" text-anchor="middle" font-size="11">React 18 + Three.js 3D</text>
+          <text x="97" y="98" text-anchor="middle" font-size="11">Scanner, History, Presets</text>
+          <text x="97" y="116" text-anchor="middle" font-size="11">Mobile &amp; Desktop UI</text>
+
+          <line x1="185" y1="85" x2="225" y2="85" stroke="#1e3a8a" stroke-width="2" marker-end="url(#ar)"/>
+
+          <rect x="230" y="25" width="180" height="120" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+          <text x="320" y="55" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e">API Layer (api.py)</text>
+          <text x="320" y="80" text-anchor="middle" font-size="11">Starlette + Uvicorn</text>
+          <text x="320" y="98" text-anchor="middle" font-size="11">Non-blocking Threadpool</text>
+          <text x="320" y="116" text-anchor="middle" font-size="11">Food-Label Validation Gate</text>
+
+          <line x1="410" y1="85" x2="450" y2="85" stroke="#1e3a8a" stroke-width="2" marker-end="url(#ar)"/>
+
+          <rect x="455" y="15" width="215" height="140" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+          <text x="562" y="42" text-anchor="middle" font-size="13" font-weight="bold" fill="#c2410c">CV &amp; NLP Engine (src/)</text>
+          <text x="562" y="64" text-anchor="middle" font-size="11">1. OpenCV Preprocessor</text>
+          <text x="562" y="82" text-anchor="middle" font-size="11">2. Parallel Tesseract OCR</text>
+          <text x="562" y="100" text-anchor="middle" font-size="11">3. Text Cleaner &amp; Zoning</text>
+          <text x="562" y="118" text-anchor="middle" font-size="11">4. Rule + RapidFuzz + ML</text>
+          <text x="562" y="136" text-anchor="middle" font-size="11">5. Expiry, Barcode &amp; PDF</text>
+
+          <line x1="670" y1="85" x2="710" y2="85" stroke="#1e3a8a" stroke-width="2" marker-end="url(#ar)"/>
+
+          <rect x="715" y="25" width="155" height="120" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+          <text x="792" y="55" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">SQLite Data Layer</text>
+          <text x="792" y="80" text-anchor="middle" font-size="11">33 Allergen Categories</text>
+          <text x="792" y="98" text-anchor="middle" font-size="11">FSSAI / FDA / EU Presets</text>
+          <text x="792" y="116" text-anchor="middle" font-size="11">Scan Audit History</text>
+        </svg>
+      </div>
+      <div class="card">
+        <p><strong>Module Roles:</strong> Presentation renders the 3D hero &amp; evidence inspector; <code>api.py</code> validates food-label inputs and offloads OCR/PDF tasks; <code>src/</code> performs OpenCV restoration, parallel Tesseract OCR, zoning, and disambiguation; SQLite stores taxonomies, profiles, and full scan history.</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>SafeEATS — Smart Product Label &amp; Allergen Checker</span><span>SIT Mysuru · Dept. of AI &amp; ML (BCS586)</span></div>
+  </section>
+
+  <!-- SLIDE 6: FLOWCHART / WORKFLOW -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">System Design</div>
+        <h2 class="slide-title">Flowchart / Workflow Diagram</h2>
+      </div>
+      <span class="slide-num">6 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="card" style="text-align:center;">
+        <svg viewBox="0 0 880 250" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#1e3a8a"/></marker></defs>
+          <rect x="20" y="95" width="115" height="44" rx="22" fill="#1e3a8a"/>
+          <text x="77" y="121" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#fff">Start / Upload</text>
+          <line x1="135" y1="117" x2="170" y2="117" stroke="#1e3a8a" stroke-width="2" marker-end="url(#ar2)"/>
+
+          <rect x="175" y="88" width="150" height="58" rx="8" fill="#eef2ff" stroke="#1e3a8a" stroke-width="1.5"/>
+          <text x="250" y="113" text-anchor="middle" font-size="11" font-weight="bold">OpenCV Preprocess</text>
+          <text x="250" y="131" text-anchor="middle" font-size="10">+ Parallel OCR</text>
+          <line x1="325" y1="117" x2="365" y2="117" stroke="#1e3a8a" stroke-width="2" marker-end="url(#ar2)"/>
+
+          <polygon points="440,68 515,117 440,166 365,117" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+          <text x="440" y="113" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412">Food Label &amp;</text>
+          <text x="440" y="128" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412">Conf &gt;= 60%?</text>
+
+          <line x1="440" y1="166" x2="440" y2="195" stroke="#dc2626" stroke-width="2" marker-end="url(#ar2)"/>
+          <text x="455" y="184" font-size="10" font-weight="bold" fill="#dc2626">No</text>
+          <rect x="330" y="198" width="220" height="40" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="440" y="216" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#b91c1c">Error / UNABLE_TO_VERIFY</text>
+          <text x="440" y="230" text-anchor="middle" font-size="9.5">Reject non-food or prompt Manual Edit</text>
+
+          <line x1="515" y1="117" x2="555" y2="117" stroke="#0f766e" stroke-width="2" marker-end="url(#ar2)"/>
+          <text x="532" y="108" font-size="10" font-weight="bold" fill="#0f766e">Yes</text>
+
+          <rect x="560" y="88" width="160" height="58" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+          <text x="640" y="113" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f766e">Zoning &amp; Allergen</text>
+          <text x="640" y="131" text-anchor="middle" font-size="10">Rule + Fuzzy + Expiry</text>
+          <line x1="720" y1="117" x2="755" y2="117" stroke="#1e3a8a" stroke-width="2" marker-end="url(#ar2)"/>
+
+          <rect x="760" y="88" width="105" height="58" rx="8" fill="#0f172a"/>
+          <text x="812" y="113" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">Output</text>
+          <text x="812" y="130" text-anchor="middle" font-size="9.5" fill="#6ee7b7">SQLite + PDF</text>
+        </svg>
+      </div>
+      <p style="text-align:center; color:var(--muted);"><strong>Flow:</strong> Start → Input Image/Barcode → Preprocessing &amp; OCR → Food-Label &amp; Confidence Decision Gate → Allergen &amp; Expiry Output → End</p>
+    </div>
+    <div class="slide-footer"><span>SafeEATS — Smart Product Label &amp; Allergen Checker</span><span>SIT Mysuru · Dept. of AI &amp; ML (BCS586)</span></div>
+  </section>
+
+  <!-- SLIDE 7: ER DIAGRAM -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">System Design</div>
+        <h2 class="slide-title">Entity-Relationship (ER) Diagram — SQLite Schema</h2>
+      </div>
+      <span class="slide-num">7 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="card" style="text-align:center;">
+        <svg viewBox="0 0 860 190" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="55" width="210" height="80" rx="8" fill="#eef2ff" stroke="#1e3a8a" stroke-width="1.8"/>
+          <text x="125" y="80" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e3a8a">allergen_categories</text>
+          <text x="125" y="100" text-anchor="middle" font-size="10.5">PK: category_key</text>
+          <text x="125" y="117" text-anchor="middle" font-size="10">name, severity_default, risk_note</text>
+
+          <line x1="230" y1="95" x2="290" y2="95" stroke="#334155" stroke-width="1.8"/>
+          <polygon points="340,60 390,95 340,130 290,95" fill="#fff7ed" stroke="#c2410c" stroke-width="1.8"/>
+          <text x="340" y="99" text-anchor="middle" font-size="11" font-weight="bold" fill="#9a3412">HAS (1:N)</text>
+          <line x1="390" y1="95" x2="445" y2="95" stroke="#334155" stroke-width="1.8"/>
+
+          <rect x="445" y="55" width="200" height="80" rx="8" fill="#eef2ff" stroke="#1e3a8a" stroke-width="1.8"/>
+          <text x="545" y="80" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e3a8a">allergen_synonyms</text>
+          <text x="545" y="100" text-anchor="middle" font-size="10.5">PK: id | FK: category_key</text>
+          <text x="545" y="117" text-anchor="middle" font-size="10">synonym, source (FSSAI/INS)</text>
+
+          <rect x="675" y="18" width="165" height="68" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+          <text x="757" y="42" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f766e">user_profiles</text>
+          <text x="757" y="60" text-anchor="middle" font-size="10">PK: profile_name</text>
+          <text x="757" y="75" text-anchor="middle" font-size="9.5">allergens_json, keywords</text>
+
+          <rect x="675" y="105" width="165" height="72" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+          <text x="757" y="129" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f766e">scan_history</text>
+          <text x="757" y="147" text-anchor="middle" font-size="10">PK: id | verdict, conf</text>
+          <text x="757" y="162" text-anchor="middle" font-size="9.5">matches, expiry, evidence</text>
+        </svg>
+      </div>
+      <div class="card">
+        <p><strong>Database Highlights:</strong> 5-table SQLite schema (<code>data/allergen_checker.db</code>) auto-seeded from <code>data/allergens_taxonomy.json</code>, supporting 33 allergen categories, custom user synonyms, 5 regulatory presets, and persistent scan audit logs.</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>SafeEATS — Smart Product Label &amp; Allergen Checker</span><span>SIT Mysuru · Dept. of AI &amp; ML (BCS586)</span></div>
+  </section>
+
+  <!-- SLIDE 8: SNAPSHOTS - MAIN INTERFACE -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">Implementation (Snapshots)</div>
+        <h2 class="slide-title">Main Interface &amp; Modules</h2>
+      </div>
+      <span class="slide-num">8 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="snap-box">
+          <strong style="color:var(--indigo); margin-bottom:6px;">[Insert Screenshot: SafeEATS 3D Hero Landing]</strong>
+          <p style="font-size:12px; color:var(--muted);">Interactive Three.js 3D Lay's &amp; Monster packaging scene with "ALLERGEN CHECK" split typography and smooth camera fly-in to the workspace.</p>
+        </div>
+        <div class="snap-box">
+          <strong style="color:var(--indigo); margin-bottom:6px;">[Insert Screenshot: Label Inspector &amp; Profile]</strong>
+          <p style="font-size:12px; color:var(--muted);">Responsive scanner workspace with drag-and-drop upload, camera capture, 33-allergen profile selector, and regulatory presets.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>SafeEATS — Smart Product Label &amp; Allergen Checker</span><span>SIT Mysuru · Dept. of AI &amp; ML (BCS586)</span></div>
+  </section>
+
+  <!-- SLIDE 9: SNAPSHOTS - KEY FUNCTIONALITIES -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">Implementation (Snapshots)</div>
+        <h2 class="slide-title">Key Functionalities</h2>
+      </div>
+      <span class="slide-num">9 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="snap-box">
+          <strong style="color:var(--emerald); margin-bottom:6px;">[Insert Screenshot: OCR Overlay &amp; Matched Evidence]</strong>
+          <p style="font-size:12px; color:var(--muted);">Pixel-accurate color-coded bounding boxes (Red = direct allergen, Amber = precautionary, Blue = expiry) and inline highlighted ingredient clauses.</p>
+        </div>
+        <div class="snap-box">
+          <strong style="color:var(--emerald); margin-bottom:6px;">[Insert Screenshot: Safety Gate &amp; Non-Food Rejection]</strong>
+          <p style="font-size:12px; color:var(--muted);">Calibrated <code>UNABLE_TO_VERIFY</code> manual editor on degraded labels and instant HTTP 400 error rejection for non-food images.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>SafeEATS — Smart Product Label &amp; Allergen Checker</span><span>SIT Mysuru · Dept. of AI &amp; ML (BCS586)</span></div>
+  </section>
+
+  <!-- SLIDE 10: SNAPSHOTS - OUTPUTS & RESULTS -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">Implementation (Snapshots)</div>
+        <h2 class="slide-title">Outputs &amp; Results</h2>
+      </div>
+      <span class="slide-num">10 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="snap-box">
+          <strong style="color:var(--indigo); margin-bottom:6px;">[Insert Screenshot: History, Benchmark &amp; PDF Report]</strong>
+          <p style="font-size:12px; color:var(--muted);">Searchable SQLite audit history, 12-image benchmark ablation dashboard, and downloadable ReportLab PDF audit report.</p>
+        </div>
+        <div class="card">
+          <h3>Result Summary &amp; Performance Metrics</h3>
+          <ul>
+            <li><strong>Automated Verification:</strong> All 14 unit &amp; integration tests pass in <code>9.48s</code> (<code>unittest</code>).</li>
+            <li><strong>Cloud Scan Speed:</strong> Parallel Tesseract + <code>OMP_THREAD_LIMIT=1</code> completes live scans in <strong>~3.5s</strong> on Railway.</li>
+            <li><strong>Trap Suppression:</strong> Zero false positives on <em>cocoa butter</em>, <em>oat milk</em>, and <em>gluten-free</em> claims; catches Indian synonyms (<em>maida</em>, <em>ghee</em>, <em>kaju</em>, <em>INS 220</em>).</li>
+            <li><strong>Safety Gate:</strong> Blurry/cropped labels safely route to <code>UNABLE_TO_VERIFY</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>SafeEATS — Smart Product Label &amp; Allergen Checker</span><span>SIT Mysuru · Dept. of AI &amp; ML (BCS586)</span></div>
+  </section>
+
+  <!-- SLIDE 11: CONCLUSION & FUTURE SCOPE -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">Conclusion</div>
+        <h2 class="slide-title">Summary of Work &amp; Future Scope</h2>
+      </div>
+      <span class="slide-num">11 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Summary of Work Done</h3>
+          <ul>
+            <li>Solved unreliable food label reading with a 7-stage local OpenCV + Tesseract + semantic NLP pipeline.</li>
+            <li>Covered 33 worldwide allergens, 5 regulatory presets, expiry parsing, EAN-13 barcode lookup, SQLite audit history, and PDF reports.</li>
+            <li>Deployed full-stack React/Three.js + Starlette app live on Railway.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Scope for Future Enhancements</h3>
+          <ul>
+            <li><strong>Enhancement 1:</strong> Multilingual Indian-script OCR packs (Hindi, Kannada, Tamil) for regional packaging.</li>
+            <li><strong>Enhancement 2:</strong> Installable offline PWA mobile viewfinder with real-time blur/glare guidance before capture.</li>
+            <li><strong>Enhancement 3:</strong> Botanical cross-reactivity alerts (e.g., latex-fruit &amp; birch-pollen syndromes).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>SafeEATS — Smart Product Label &amp; Allergen Checker</span><span>SIT Mysuru · Dept. of AI &amp; ML (BCS586)</span></div>
+  </section>
+
+  <!-- SLIDE 12: REFERENCES -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">References</div>
+        <h2 class="slide-title">Papers, Books &amp; Resources Referred (IEEE Format)</h2>
+      </div>
+      <span class="slide-num">12 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="card">
+        <ul style="list-style:none; margin-left:0;">
+          <li><strong>[1]</strong> R. Smith, “An Overview of the Tesseract OCR Engine,” <em>Proc. Ninth Int. Conf. on Document Analysis and Recognition (ICDAR)</em>, IEEE, pp. 629–633, 2007.</li>
+          <li><strong>[2]</strong> Y. Geifman and R. El-Yaniv, “Selective Classification for Deep Neural Networks,” <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, 2017.</li>
+          <li><strong>[3]</strong> G. Bradski, “The OpenCV Library,” <em>Dr. Dobb’s Journal of Software Tools</em>, 2000.</li>
+          <li><strong>[4]</strong> FSSAI, <em>Food Safety and Standards (Labelling and Display) Regulations</em>, 2020; EU Reg. 1169/2011; US FDA FASTER Act, 2021.</li>
+          <li><strong>[5]</strong> Open Food Facts Collaborative Database &amp; RapidFuzz Documentation, <code>https://world.openfoodfacts.org</code>, Accessed Dec 2026.</li>
+        </ul>
+      </div>
+      <div style="text-align:center; margin-top:6px;">
+        <div style="font-size:26px; font-weight:800; color:var(--indigo); letter-spacing:0.08em;">THANK YOU</div>
+        <div style="font-size:12.5px; color:var(--muted);">Questions &amp; Live Demo · https://smart-allergen-checker-production.up.railway.app</div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>SafeEATS — Smart Product Label &amp; Allergen Checker</span><span>SIT Mysuru · Dept. of AI &amp; ML (BCS586)</span></div>
+  </section>
+
+  <script>
+    function scrollSlide(dir) {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const y = window.scrollY + 10;
+      let idx = slides.findIndex(s => s.offsetTop >= y - 40);
+      if (idx === -1) idx = 0;
+      const next = Math.max(0, Math.min(slides.length - 1, idx + dir));
+      slides[next].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('counter').textContent = `${next + 1} / ${slides.length}`;
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') scrollSlide(1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') scrollSlide(-1);
+    });
+  </script>
+</body>
+</html>
